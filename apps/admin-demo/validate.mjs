@@ -39,6 +39,16 @@ if (html.includes("<b>#'+p.num+'</b>")) {
   throw new Error("PC card labels must use PC, not #");
 }
 
+if (!script.includes('class="pc '+p.state+(p.selected?" selected":"")') || !script.includes('function pcClick(n){activePc=n;pcs[n-1].selected=!pcs[n-1].selected;renderMap()}')) {
+  throw new Error("Clicking the PC card itself must toggle its selected state");
+}
+if (html.includes('type="checkbox"')) {
+  throw new Error("PC selection must not depend on a small checkbox");
+}
+if (!script.includes('pcs[n-1].selected=false') || !script.includes('p.selected=false});')) {
+  throw new Error("Closing a session must clear the selected marker consistently");
+}
+
 
 if (!html.includes('.pcrow .pc{min-height:68px') || !html.includes('.minigrid .pc{min-height:64px')) {
   throw new Error("PC map tiles must use the restored larger size");
