@@ -53,6 +53,17 @@ if (!script.includes('zones.slice(1).map(z=>zoneBlock(z,true))')) {
   throw new Error("Pro, Top and Elite zone panels must remain visible beside Main Zone");
 }
 
+
+for (const token of [
+  "#page-sessions .panel,#page-customers .panel",
+  "#page-sessions th,#page-customers th",
+  "#page-sessions td,#page-customers td",
+  "#page-customers #customerSearch",
+  "Restore the brighter, roomier first-demo treatment"
+]) {
+  if (!html.includes(token)) throw new Error("Missing restored sessions/customers visual treatment: " + token);
+}
+
 for (const forbidden of ["fetch(", "XMLHttpRequest", "WebSocket", "pcMac", "Wake-on-LAN"]) {
   if (script.includes(forbidden)) throw new Error("Demo must not contain network/legacy MAC control: " + forbidden);
 }
