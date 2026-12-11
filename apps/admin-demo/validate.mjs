@@ -81,7 +81,8 @@ for (const token of [
 const powerStart = script.indexOf("function applyPcPower(");
 const powerEnd = script.indexOf("function renderSelectedPcPanel(", powerStart);
 const powerSource = script.slice(powerStart, powerEnd);
-for (const token of ['p.state="offline"', 'p.state=bookings.some(b=>b.pc===p.num)?"reserved":"free"', 'pcs.forEach(p=>p.selected=false)', 'pcs.forEach(x=>x.selected=false)', 'activePc=null', 'function setSelectedPower(on)', 'function setPcPower(n,on)', 'power-state', 'p.powered?"YONIQ":"O‘CHIQ"', 'powered-on', 'powered-off']) {
+if (!script.includes('class="power-state"') || !script.includes('p.powered?"YONIQ":"O‘CHIQ"') || !script.includes('powered-on') || !script.includes('powered-off')) throw new Error("PC cards must visibly show ON/OFF power state");
+for (const token of ['p.state="offline"', 'p.state=bookings.some(b=>b.pc===p.num)?"reserved":"free"', 'pcs.forEach(p=>p.selected=false)', 'pcs.forEach(x=>x.selected=false)', 'activePc=null', 'function setSelectedPower(on)', 'function setPcPower(n,on)']) {
   if (!powerSource.includes(token)) throw new Error("PC power state/selection behavior missing: " + token);
 }
 if (!powerSource.includes("if(!on&&sessions.some(s=>s.pc===p.num))return false") || !powerSource.includes("closeModal();renderAll()")) {
