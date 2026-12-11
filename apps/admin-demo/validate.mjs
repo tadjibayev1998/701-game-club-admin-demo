@@ -19,6 +19,7 @@ const required = [
   "newCustomer", "customerDetail", "newBooking", "newProduct", "function openBarPicker(n)", "function renderBarPicker()", "function confirmBarCart()", "function addBarCartItem(id)", "s.services.push({name:x.name,qty:x.qty,total,at:now})", "bar-product-grid", "prodImage",
   "renderFinance", "saveTariffs", "saveBonuses", "IP manzillar",
   "MAC maydoni olib tashlangan", "sessionRows", "closedRows",
+  "function barServiceSelected()", "function addTime(n){let s=sessions.find(x=>x.pc===n);if(!s||!Number.isFinite(s.paidAmount))", "Vaqt qo‘shish", "Seansni yopish",
   "bar xizmatlari", "192.168.88.110", "toggleSelected", "YO‘LAK", "vipBonuses", "selectedPcPanel", "renderSelectedPcPanel", "setSelectedPower", "setPcPower", "TO‘LANADIGAN JAMI", "Mijoz kelgan vaqt", "PC '+p.num+'"
 ];
 for (const token of required) {
@@ -31,6 +32,22 @@ if (html.includes('data-page="pcs"') || html.includes('id="page-pcs"')) {
 }
 if (!html.includes('id="overviewMap"') || !html.includes('id="selectedPcPanel"')) {
   throw new Error("Dashboard must contain the PC map and selected-PC control panel");
+}
+const zonePos = html.indexOf('id="zoneSummary"');
+const selectedPos = html.indexOf('id="selectedPcPanel"');
+const computerStatusPos = html.indexOf('<h2>Kompyuterlar holati</h2>');
+if (!(zonePos < selectedPos && selectedPos < computerStatusPos)) {
+  throw new Error("Selected PC details must sit between zone status and computer status");
+}
+const detailFn = script.slice(script.indexOf("function renderSelectedPcPanel("), script.indexOf("function openPcActions("));
+if (detailFn.includes("addServiceToSession") || detailFn.includes("setPcPower") || detailFn.includes("setSelectedPower")) {
+  throw new Error("PC detail panel must not contain bar or power controls");
+}
+if (!detailFn.includes('Number.isFinite(s.paidAmount)?\'<button class="btn primary" onclick="addTime(')) {
+  throw new Error("Time extension must only appear for prepaid sessions");
+}
+if (!html.includes('onclick="barServiceSelected()">Bar xizmati</button>')) {
+  throw new Error("Bar service action must be placed after the dashboard Start/Stop/power controls");
 }
 if (!html.includes('.pc.busy{background:#a97808;border-color:#ffd34e')) {
   throw new Error("Active-session PC cards must be highlighted yellow");
