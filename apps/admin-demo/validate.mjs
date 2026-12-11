@@ -39,6 +39,20 @@ if (html.includes("<b>#'+p.num+'</b>")) {
   throw new Error("PC card labels must use PC, not #");
 }
 
+
+if (!html.includes('.pcrow .pc{min-height:68px') || !html.includes('.minigrid .pc{min-height:64px')) {
+  throw new Error("PC map tiles must use the restored larger size");
+}
+if (!html.includes('#zoneSummary .stat{min-height:112px') || !html.includes('id="zoneSummary"')) {
+  throw new Error("Large zone summary cards must be visible on the dashboard");
+}
+if (!script.includes('list.slice(row*10,row*10+5)') || !script.includes('list.slice(row*10+5,row*10+10)')) {
+  throw new Error("Main Zone must retain five PCs on each side of the central aisle");
+}
+if (!script.includes('zones.slice(1).map(z=>zoneBlock(z,true))')) {
+  throw new Error("Pro, Top and Elite zone panels must remain visible beside Main Zone");
+}
+
 for (const forbidden of ["fetch(", "XMLHttpRequest", "WebSocket", "pcMac", "Wake-on-LAN"]) {
   if (script.includes(forbidden)) throw new Error("Demo must not contain network/legacy MAC control: " + forbidden);
 }
