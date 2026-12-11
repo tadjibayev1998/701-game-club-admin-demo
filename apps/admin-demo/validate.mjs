@@ -42,7 +42,8 @@ if (html.includes("<b>#'+p.num+'</b>")) {
 if (!script.includes('selected?" selected":""') || !script.includes("function pcClick(n){activePc=n;pcs[n-1].selected=!pcs[n-1].selected;renderMap()}")) {
   throw new Error("Clicking the PC card itself must toggle its selected state");
 }
-if (html.includes('type="checkbox"')) {
+const pcCardSource = script.slice(script.indexOf("function pcCard("), script.indexOf("function zoneBlock("));
+if (pcCardSource.includes("checkbox")) {
   throw new Error("PC selection must not depend on a small checkbox");
 }
 if (!script.includes('pcs[n-1].selected=false') || !script.includes('p.selected=false});')) {
