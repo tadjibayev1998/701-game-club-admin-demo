@@ -81,7 +81,7 @@ for (const token of [
 const powerStart = script.indexOf("function applyPcPower(");
 const powerEnd = script.indexOf("function renderSelectedPcPanel(", powerStart);
 const powerSource = script.slice(powerStart, powerEnd);
-if (!script.includes('class="power-state"') || !script.includes('p.powered?"YONIQ":"O‘CHIQ"') || !script.includes('powered-on') || !script.includes('powered-off')) throw new Error("PC cards must visibly show ON/OFF power state");
+if (script.includes('class="power-state"') || script.includes('class="power-dot"') || !script.includes('.pc.powered-on{border-color:#35d08a') || !script.includes('.pc.powered-off{border-color:#d94b55')) throw new Error("PC power state must be indicated by card color only, without ON/OFF text");
 for (const token of ['p.state="offline"', 'p.state=bookings.some(b=>b.pc===p.num)?"reserved":"free"', 'pcs.forEach(p=>p.selected=false)', 'pcs.forEach(x=>x.selected=false)', 'activePc=null', 'function setSelectedPower(on)', 'function setPcPower(n,on)']) {
   if (!powerSource.includes(token)) throw new Error("PC power state/selection behavior missing: " + token);
 }
