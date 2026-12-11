@@ -15,11 +15,11 @@ new Function(script);
 
 const required = [
   "length:64", "Main Zone", "Pro Zone", "Top Zone", "Elite Zone",
-  "Pay After Play", "POWER_ON_QUEUED", "groupStart", "groupStop",
+  "Pay After Play", "Soatlik", "POWER_ON_QUEUED", "openStartDialog", "confirmStartSelected",
   "newCustomer", "customerDetail", "newBooking", "newProduct",
   "renderFinance", "saveTariffs", "saveBonuses", "IP manzillar",
   "MAC maydoni olib tashlangan", "sessionRows", "closedRows",
-  "bar xizmatlari", "192.168.88.110", "toggleSelected", "YO‘LAK", "vipBonuses", "selectedPcPanel", "renderSelectedPcPanel", "setSelectedPower", "setPcPower", "groupStartPayAfter", "TO‘LANADIGAN JAMI", "Mijoz kelgan vaqt", "PC '+p.num+'"
+  "bar xizmatlari", "192.168.88.110", "toggleSelected", "YO‘LAK", "vipBonuses", "selectedPcPanel", "renderSelectedPcPanel", "setSelectedPower", "setPcPower", "TO‘LANADIGAN JAMI", "Mijoz kelgan vaqt", "PC '+p.num+'"
 ];
 for (const token of required) {
   if (!html.includes(token)) throw new Error("Missing required demo feature/invariant: " + token);
@@ -73,4 +73,10 @@ if (!script.includes('i<40?"main":i<50?"pro":i<60?"top":"elite"')) {
   throw new Error("The approved 40/10/10/4 zone allocation is missing");
 }
 
-console.log("Admin demo validation passed: JavaScript parses; 64 PCs, zone allocation, session modes, group controls, customers, bookings, bar, hourly finance and manual-IP-only safeguards are present; no network calls or MAC controls detected.");
+for (const token of ['onclick="openStartDialog()"', "PC’larni yoqish", "PC’larni o‘chirish", 'value="hourly">Soatlik', 'value="payafter">Pay After Play']) {
+  if (!html.includes(token)) throw new Error("Missing unified Start/power control: " + token);
+}
+for (const forbidden of ["Barchasini belgilash", "Guruhlab seans boshlash", "Guruhlab Pay After Play", "Guruhlab seansni yopish"]) {
+  if (html.includes(forbidden)) throw new Error("Obsolete dashboard group action remains: " + forbidden);
+}
+console.log("Admin demo validation passed: JavaScript parses; 64 PCs, zone allocation, unified hourly/Pay After Play Start flow, retained PC power controls, customers, bookings, bar, hourly finance and manual-IP-only safeguards are present; obsolete group controls and network calls are absent.");
