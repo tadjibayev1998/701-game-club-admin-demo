@@ -36,4 +36,4 @@ jobs:
       - id: deployment
         uses: actions/deploy-pages@v4
 
-# Demo workflow validates the current admin prototype before publishing Pages.
+# Demo workflow validates the dashboard-only PC controls and publishes Pages.
