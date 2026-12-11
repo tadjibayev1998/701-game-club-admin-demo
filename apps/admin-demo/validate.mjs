@@ -16,7 +16,7 @@ new Function(script);
 const required = [
   "length:64", "Main Zone", "Pro Zone", "Top Zone", "Elite Zone",
   "Seans rejimi", "Pullik ochish", "Pay After Play", "startMode", "startAmount", "paidAmount", "toggleStartMode", "POWER_ON_QUEUED", "openStartDialog", "confirmStartSelected",
-  "newCustomer", "customerDetail", "newBooking", "newProduct", "function sellProduct()", "Pay After Play yoki pullik seansda", 's.services.push({name:p.name,qty,total,at:now})',
+  "newCustomer", "customerDetail", "newBooking", "newProduct", "function openBarPicker(n)", "function renderBarPicker()", "function confirmBarCart()", "function addBarCartItem(id)", "s.services.push({name:x.name,qty:x.qty,total,at:now})", "bar-product-grid", "prodImage",
   "renderFinance", "saveTariffs", "saveBonuses", "IP manzillar",
   "MAC maydoni olib tashlangan", "sessionRows", "closedRows",
   "bar xizmatlari", "192.168.88.110", "toggleSelected", "YO‘LAK", "vipBonuses", "selectedPcPanel", "renderSelectedPcPanel", "setSelectedPower", "setPcPower", "TO‘LANADIGAN JAMI", "Mijoz kelgan vaqt", "PC '+p.num+'"
@@ -107,4 +107,4 @@ for (const token of ["function stopSelectedSessions()", "function confirmStopSel
 for (const forbidden of ["Barchasini belgilash", "Guruhlab seans boshlash", "Guruhlab Pay After Play", "Guruhlab seansni yopish", "Belgilashni bekor qilish", "PC’larni yoqish", "PC’larni o‘chirish"]) {
   if (html.includes(forbidden)) throw new Error("Obsolete dashboard control remains: " + forbidden);
 }
-console.log("Admin demo validation passed: JavaScript parses; 64 PCs, zone allocation, dual Pay After Play and prepaid Start, selected-session Stop, PC power controls, customers, bookings, bar, hourly finance and manual-IP-only safeguards are present; obsolete group controls and network calls are absent.");
+console.log("Admin demo validation passed: JavaScript parses; 64 PCs, zone allocation, dual session modes, selected-session Stop, PC power controls, customers, bookings, confirmed multi-product bar cart, product images, hourly finance and manual-IP-only safeguards are present.");
