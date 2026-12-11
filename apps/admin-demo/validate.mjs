@@ -15,7 +15,7 @@ new Function(script);
 
 const required = [
   "length:64", "Main Zone", "Pro Zone", "Top Zone", "Elite Zone",
-  "Pay After Play", "Soatlik", "POWER_ON_QUEUED", "openStartDialog", "confirmStartSelected",
+  "Pullik seansni boshlash", "startAmount", "paidAmount", "POWER_ON_QUEUED", "openStartDialog", "confirmStartSelected",
   "newCustomer", "customerDetail", "newBooking", "newProduct",
   "renderFinance", "saveTariffs", "saveBonuses", "IP manzillar",
   "MAC maydoni olib tashlangan", "sessionRows", "closedRows",
@@ -98,7 +98,7 @@ if (!script.includes('i<40?"main":i<50?"pro":i<60?"top":"elite"')) {
   throw new Error("The approved 40/10/10/4 zone allocation is missing");
 }
 
-for (const token of ['onclick="openStartDialog()"', 'onclick="stopSelectedSessions()">Stop</button>', 'onclick="setSelectedPower(true)">Yoqish</button>', 'onclick="setSelectedPower(false)">O‘chirish</button>', 'value="hourly">Soatlik', 'value="payafter">Pay After Play']) {
+for (const token of ['onclick="openStartDialog()"', 'onclick="stopSelectedSessions()">Stop</button>', 'onclick="setSelectedPower(true)">Yoqish</button>', 'onclick="setSelectedPower(false)">O‘chirish</button>', 'id="startAmount"', 'To‘lovga ochish']) {
   if (!html.includes(token)) throw new Error("Missing dashboard Start/Stop/power control: " + token);
 }
 for (const token of ["function stopSelectedSessions()", "function confirmStopSelected()"]) {
@@ -107,4 +107,4 @@ for (const token of ["function stopSelectedSessions()", "function confirmStopSel
 for (const forbidden of ["Barchasini belgilash", "Guruhlab seans boshlash", "Guruhlab Pay After Play", "Guruhlab seansni yopish", "Belgilashni bekor qilish", "PC’larni yoqish", "PC’larni o‘chirish"]) {
   if (html.includes(forbidden)) throw new Error("Obsolete dashboard control remains: " + forbidden);
 }
-console.log("Admin demo validation passed: JavaScript parses; 64 PCs, zone allocation, hourly/Pay After Play Start, selected-session Stop, PC power controls, customers, bookings, bar, hourly finance and manual-IP-only safeguards are present; obsolete group controls and network calls are absent.");
+console.log("Admin demo validation passed: JavaScript parses; 64 PCs, zone allocation, amount-based paid Start, selected-session Stop, PC power controls, customers, bookings, bar, hourly finance and manual-IP-only safeguards are present; obsolete group controls and network calls are absent.");
