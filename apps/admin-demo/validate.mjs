@@ -81,10 +81,10 @@ for (const token of [
 const powerStart = script.indexOf("function applyPcPower(");
 const powerEnd = script.indexOf("function renderSelectedPcPanel(", powerStart);
 const powerSource = script.slice(powerStart, powerEnd);
-for (const token of ['p.state="offline"', 'p.state=bookings.some(b=>b.pc===p.num)?"reserved":"free"', 'p.selected=false', 'activePc=null', 'function setSelectedPower(on)', 'function setPcPower(n,on)']) {
+for (const token of ['p.state="offline"', 'p.state=bookings.some(b=>b.pc===p.num)?"reserved":"free"', 'pcs.forEach(p=>p.selected=false)', 'pcs.forEach(x=>x.selected=false)', 'activePc=null', 'function setSelectedPower(on)', 'function setPcPower(n,on)', 'power-state', 'p.powered?"YONIQ":"O‘CHIQ"', 'powered-on', 'powered-off']) {
   if (!powerSource.includes(token)) throw new Error("PC power state/selection behavior missing: " + token);
 }
-if (!powerSource.includes("if(!on&&sessions.some(s=>s.pc===p.num))return false")) {
+if (!powerSource.includes("if(!on&&sessions.some(s=>s.pc===p.num))return false") || !powerSource.includes("closeModal();renderAll()")) {
   throw new Error("Power-off must be blocked while a PC has an active session");
 }
 
