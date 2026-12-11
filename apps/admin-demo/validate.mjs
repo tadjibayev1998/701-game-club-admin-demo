@@ -19,7 +19,7 @@ const required = [
   "newCustomer", "customerDetail", "newBooking", "newProduct",
   "renderFinance", "saveTariffs", "saveBonuses", "IP manzillar",
   "MAC maydoni olib tashlangan", "sessionRows", "closedRows",
-  "bar xizmatlari", "192.168.88.110"
+  "bar xizmatlari", "192.168.88.110", "toggleSelected", "YO‘LAK", "vipBonuses"
 ];
 for (const token of required) {
   if (!html.includes(token)) throw new Error("Missing required demo feature/invariant: " + token);
