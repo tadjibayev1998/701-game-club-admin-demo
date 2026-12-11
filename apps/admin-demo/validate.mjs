@@ -39,7 +39,7 @@ if (html.includes("<b>#'+p.num+'</b>")) {
   throw new Error("PC card labels must use PC, not #");
 }
 
-if (!script.includes('selected?" selected":""') || !script.includes("function pcClick(n){activePc=n;pcs[n-1].selected=!pcs[n-1].selected;renderMap()}")) {
+if (!script.includes('selected?" selected":""') || !script.includes("function pcClick(n){let p=pcs[n-1];p.selected=!p.selected;activePc=p.selected?n:(pcs.find(x=>x.selected)?.num||null);renderMap()}")) {
   throw new Error("Clicking the PC card itself must toggle its selected state");
 }
 const pcCardSource = script.slice(script.indexOf("function pcCard("), script.indexOf("function zoneBlock("));
