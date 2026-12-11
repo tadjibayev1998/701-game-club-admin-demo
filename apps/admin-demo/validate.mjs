@@ -49,9 +49,6 @@ if (pcCardSource.includes("checkbox")) {
 if (!script.includes('pcs[n-1].selected=false') || !script.includes('p.selected=false});')) {
   throw new Error("Closing a session must clear the selected marker consistently");
 }
-if (html.includes('type="checkbox"')) {
-  throw new Error("PC selection must not depend on a small checkbox");
-}
 if (!script.includes('pcs[n-1].selected=false') || !script.includes('p.selected=false});')) {
   throw new Error("Closing a session must clear the selected marker consistently");
 }
