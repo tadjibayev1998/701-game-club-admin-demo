@@ -19,10 +19,24 @@ const required = [
   "newCustomer", "customerDetail", "newBooking", "newProduct",
   "renderFinance", "saveTariffs", "saveBonuses", "IP manzillar",
   "MAC maydoni olib tashlangan", "sessionRows", "closedRows",
-  "bar xizmatlari", "192.168.88.110", "toggleSelected", "YO‘LAK", "vipBonuses"
+  "bar xizmatlari", "192.168.88.110", "toggleSelected", "YO‘LAK", "vipBonuses", "selectedPcPanel", "renderSelectedPcPanel", "setSelectedPower", "setPcPower", "groupStartPayAfter", "TO‘LANADIGAN JAMI", "Mijoz kelgan vaqt", "PC '+p.num+'"
 ];
 for (const token of required) {
   if (!html.includes(token)) throw new Error("Missing required demo feature/invariant: " + token);
+}
+
+
+if (html.includes('data-page="pcs"') || html.includes('id="page-pcs"')) {
+  throw new Error("Standalone computer-map page must be removed; the map belongs on the dashboard");
+}
+if (!html.includes('id="overviewMap"') || !html.includes('id="selectedPcPanel"')) {
+  throw new Error("Dashboard must contain the PC map and selected-PC control panel");
+}
+if (!html.includes('.pc.busy{background:#a97808;border-color:#ffd34e')) {
+  throw new Error("Active-session PC cards must be highlighted yellow");
+}
+if (html.includes("<b>#'+p.num+'</b>")) {
+  throw new Error("PC card labels must use PC, not #");
 }
 
 for (const forbidden of ["fetch(", "XMLHttpRequest", "WebSocket", "pcMac", "Wake-on-LAN"]) {
