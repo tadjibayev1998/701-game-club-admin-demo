@@ -16,7 +16,7 @@ new Function(script);
 const required = [
   "length:64", "Main Zone", "Pro Zone", "Top Zone", "Elite Zone",
   "Seans rejimi", "Pullik ochish", "Pay After Play", "startMode", "startAmount", "paidAmount", "toggleStartMode", "POWER_ON_QUEUED", "openStartDialog", "confirmStartSelected",
-  "newCustomer", "customerDetail", "newBooking", "newProduct",
+  "newCustomer", "customerDetail", "newBooking", "newProduct", "function sellProduct()", "Pay After Play yoki pullik seansda", 's.services.push({name:p.name,qty,total,at:now})',
   "renderFinance", "saveTariffs", "saveBonuses", "IP manzillar",
   "MAC maydoni olib tashlangan", "sessionRows", "closedRows",
   "bar xizmatlari", "192.168.88.110", "toggleSelected", "YO‘LAK", "vipBonuses", "selectedPcPanel", "renderSelectedPcPanel", "setSelectedPower", "setPcPower", "TO‘LANADIGAN JAMI", "Mijoz kelgan vaqt", "PC '+p.num+'"
