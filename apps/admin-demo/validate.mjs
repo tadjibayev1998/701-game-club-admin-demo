@@ -16,7 +16,7 @@ new Function(script);
 const required = [
   "length:64", "Main Zone", "Pro Zone", "Top Zone", "Elite Zone",
   "Seans rejimi", "Pullik ochish", "Pay After Play", "startMode", "startAmount", "paidAmount", "toggleStartMode", "POWER_ON_QUEUED", "openStartDialog", "confirmStartSelected",
-  "newCustomer", "customerDetail", "newBooking", "newProduct",
+  "newCustomer", "customerDetail", "newBooking", "newProduct", "id=\"page-bar\"", "barProductCount", "barHistoryRows", "function barSalesSummary()", "function saveProductEdit(id)",
   "customerCrmStats", "customerTopRows", "function customerStats(c)",
   "function customerTopupTotal(c,amount)", "if(amount<30000)return amount", "vipBonuses[amount]", "30000:36000", "100000:140000", "200000:300000", "value=\"10000\">10 000", "value=\"20000\">20 000", "value=\"30000\">30 000", "function openQuickCustomerTopup()", "function searchQuickCustomerTopup()", "quickTopSearch", "quickTopResults", "c.login||\"\").toLowerCase().includes(q)", "Mijoz balansini to‘ldirish", "function openCustomerTopup(id)", "function confirmCustomerTopup(id)", "Balansni to‘ldirish", "Ichki admin qaydlari", "function toggleCustomerVip(id)", "function toggleCustomerStatus(id)", "function saveCustomerEdit(id)", "function addCustomerNote(id)", "walletTransactions", "adminEvents", "Mijozlar CRM", "function openBarPicker(n)", "function renderBarPicker()", "function confirmBarCart()", "function addBarCartItem(id)", "s.services.push({name:x.name,qty:x.qty,total,at:now})", "bar-product-grid", "prodImage",
   "renderFinance", "saveTariffs", "saveBonuses", "IP manzillar",
@@ -242,5 +242,14 @@ const topupSource = script.slice(topupStart, topupEnd);
 if (!topupSource.includes("if(amount<30000)return amount") || !topupSource.includes("if(c.vip&&vipBonuses[amount])return vipBonuses[amount]") || !topupSource.includes("return bonuses[amount]||amount") || !html.includes("vipBonuses={50000:70000,100000:140000,200000:300000}")) {
   throw new Error("VIP top-up bonuses must override the 50,000, 100,000 and 200,000 tiers (70,000; 140,000; 300,000)");
 }
+
+
+const barStart=html.indexOf('<section class="page" id="page-bar">');
+const barEnd=html.indexOf('<section class="page"',barStart+20);
+const barPage=html.slice(barStart,barEnd);
+for(const token of ['id="barProductCount"','id="barStockCount"','id="barSoldCount"','id="barRevenue"','id="productRows"','id="barHistoryRows"']) if(!barPage.includes(token)) throw new Error("Bar page missing: "+token);
+for(const forbidden of ['id="topCustomer"','id="topAmount"','id="topMethod"','id="topType"','doTopup()','Naqd tushum','Karta tushum','Kassa va bar']) if(barPage.includes(forbidden)) throw new Error("Cashier/top-up remains in Bar page: "+forbidden);
+if(html.includes('id="page-cashier"')||html.includes('data-page="cashier"')) throw new Error("Cashier page/nav must not remain");
+if(!script.includes('function barSalesSummary()')||!script.includes('costPrice')||!script.includes('function saveProductEdit(id)')) throw new Error("Bar cost, sales and profit tracking missing");
 
 console.log("Admin demo validation passed: JavaScript parses; 64 PCs, zone allocation, dual session modes, selected-session Stop, PC power controls, customer/guest reminder bookings, login autocomplete search and selection, required phone, zone-first multi-PC selection with PC-derived count, no PC locking or end time, 20-minute no-show expiry, Pay After Play conversion, multi-product bar cart, product images, hourly finance and manual-IP-only safeguards are present.");
