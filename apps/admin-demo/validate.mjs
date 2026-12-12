@@ -16,7 +16,7 @@ new Function(script);
 const required = [
   "length:64", "Main Zone", "Pro Zone", "Top Zone", "Elite Zone",
   "Seans rejimi", "Pullik ochish", "Pay After Play", "startMode", "startAmount", "paidAmount", "toggleStartMode", "POWER_ON_QUEUED", "openStartDialog", "confirmStartSelected",
-  "newCustomer", "customerDetail", "newBooking", "newProduct", "id=\"page-bar\"", "barProductCount", "barHistoryRows", "function barSalesSummary()", "function saveProductEdit(id)",
+  "newCustomer", "customerDetail", "newBooking", "newProduct", "id=\"page-bar\"", "barProductCount", "barHistoryRows", "function barSalesSummary(date)", "function saveProductEdit(id)",
   "customerCrmStats", "customerTopRows", "function customerStats(c)",
   "function customerTopupTotal(c,amount)", "if(amount<30000)return amount", "vipBonuses[amount]", "30000:36000", "100000:140000", "200000:300000", "value=\"10000\">10 000", "value=\"20000\">20 000", "value=\"30000\">30 000", "function openQuickCustomerTopup()", "function searchQuickCustomerTopup()", "quickTopSearch", "quickTopResults", "c.login||\"\").toLowerCase().includes(q)", "Mijoz balansini to‘ldirish", "function openCustomerTopup(id)", "function confirmCustomerTopup(id)", "Balansni to‘ldirish", "Ichki admin qaydlari", "function toggleCustomerVip(id)", "function toggleCustomerStatus(id)", "function saveCustomerEdit(id)", "function addCustomerNote(id)", "walletTransactions", "adminEvents", "Mijozlar CRM", "function openBarPicker(n)", "function renderBarPicker()", "function confirmBarCart()", "function addBarCartItem(id)", "s.services.push({name:x.name,qty:x.qty,total,at:now})", "bar-product-grid", "prodImage",
   "renderFinance", "saveTariffs", "saveBonuses", "IP manzillar",
