@@ -132,7 +132,7 @@ if (!script.includes('pcs[servedPc-1].selected=false') || !script.includes('if(a
 const groupStopStart = script.indexOf("function stopSelectedSessions()");
 const groupStopEnd = script.indexOf("function confirmStopSelected()", groupStopStart);
 const groupStopSource = script.slice(groupStopStart, groupStopEnd);
-for (const token of ['x.session.services.map(z=>z.name+" ×"+z.qty+" — "+fmt(z.total))', '"Bar xizmati yo‘q"', 'fmt(x.fee)', 'fmt(x.bar)']) {
+for (const token of ['x.session.services.map(z=>\'<div class="bar-charge-row">BAR · \'+z.name+\' ×\'+z.qty+\' <b>\'+fmt(z.total)+\'</b></div>\').join(\'\')', '"Bar xizmati yo‘q"', 'fmt(x.fee)', 'customerInfoMarkup(x.session)', 'bar-charge-row']) {
   if (!groupStopSource.includes(token)) throw new Error("Group Stop must show each PC's itemized bar services and split session/bar totals");
 }
 for (const token of ['value="daypromo"', '40 000 so‘m (10:00–18:00)', 'promoAllowed=now.getHours()>=10&&now.getHours()<18', 'amount=40000', 'sessionMode:mode', 'new Date(now.getFullYear(),now.getMonth(),now.getDate(),18,0,0)', 's.sessionMode==="daypromo"', 's.sessionMode!=="daypromo"']) {
@@ -148,4 +148,6 @@ for (const token of ['eligible.length>=10?eligible[0].num:null', 'mode!=="daypro
   if (!script.includes(token)) throw new Error("Missing 9+1 group promotion behavior: " + token);
 }
 if (!script.includes('!s.promoFree')) throw new Error("Free 9+1 PC must not allow paid time extension");
-console.log("Admin demo validation passed: JavaScript parses; 64 PCs, zone allocation, dual session modes, selected-session Stop, PC power controls, customers, bookings, confirmed multi-product bar cart, product images, hourly finance and manual-IP-only safeguards are present.");
+
+for (const token of ['function customerForSession(s)', 'function customerInfoMarkup(s)', 'id="startCustomer"', 'customerId,customerName', 'ID: #', 'Asosiy balans:', 'Bonus:', 'bar-charge-total', 'BAR XIZMATLARI JAMI']) { if (!html.includes(token) && !script.includes(token)) throw new Error("Missing customer/bar detail enhancement: " + token); }
+\nconsole.log("Admin demo validation passed: JavaScript parses; 64 PCs, zone allocation, dual session modes, selected-session Stop, PC power controls, customers, bookings, confirmed multi-product bar cart, product images, hourly finance and manual-IP-only safeguards are present.");
