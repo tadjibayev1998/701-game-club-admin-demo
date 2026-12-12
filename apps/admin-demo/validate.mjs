@@ -249,7 +249,12 @@ const barEnd=html.indexOf('<section class="page"',barStart+20);
 const barPage=html.slice(barStart,barEnd);
 for(const token of ['id="barProductCount"','id="barStockCount"','id="barSoldCount"','id="barRevenue"','id="productRows"','id="barHistoryRows"']) if(!barPage.includes(token)) throw new Error("Bar page missing: "+token);
 for(const forbidden of ['id="topCustomer"','id="topAmount"','id="topMethod"','id="topType"','doTopup()','Naqd tushum','Karta tushum','Kassa va bar']) if(barPage.includes(forbidden)) throw new Error("Cashier/top-up remains in Bar page: "+forbidden);
-if(html.includes('id="page-cashier"')||html.includes('data-page="cashier"')) throw new Error("Cashier page/nav must not remain");
+const kassaStart=html.indexOf('<section class="page" id="page-cashier">');
+const kassaEnd=html.indexOf('<section class="page"',kassaStart+20);
+const kassaPage=html.slice(kassaStart,kassaEnd);
+for(const token of ['id="cashCash"','id="cardCash"','id="barCash"','id="allCash"']) if(!kassaPage.includes(token)) throw new Error("Separate Kassa page missing cash summary: "+token);
+for(const forbidden of ['id="topCustomer"','id="topAmount"','doTopup()','id="productRows"']) if(kassaPage.includes(forbidden)) throw new Error("Kassa page must not contain top-up or product-management controls: "+forbidden);
+if(!html.includes('data-page="cashier"')||!script.includes('function renderCashier()')) throw new Error("Kassa navigation and summary rendering must remain separate from Bar");
 if(!script.includes('function barSalesSummary()')||!script.includes('costPrice')||!script.includes('function saveProductEdit(id)')) throw new Error("Bar cost, sales and profit tracking missing");
 
 console.log("Admin demo validation passed: JavaScript parses; 64 PCs, zone allocation, dual session modes, selected-session Stop, PC power controls, customer/guest reminder bookings, login autocomplete search and selection, required phone, zone-first multi-PC selection with PC-derived count, no PC locking or end time, 20-minute no-show expiry, Pay After Play conversion, multi-product bar cart, product images, hourly finance and manual-IP-only safeguards are present.");
