@@ -19,7 +19,7 @@ const required = [
   "newCustomer", "customerDetail", "newBooking", "newProduct", "function openBarPicker(n)", "function renderBarPicker()", "function confirmBarCart()", "function addBarCartItem(id)", "s.services.push({name:x.name,qty:x.qty,total,at:now})", "bar-product-grid", "prodImage",
   "renderFinance", "saveTariffs", "saveBonuses", "IP manzillar",
   "MAC maydoni olib tashlangan", "sessionRows", "closedRows",
-  "function barServiceSelected()", 'function addTime(n){let s=sessions.find(x=>x.pc===n);if(!s||!Number.isFinite(s.paidAmount)||s.sessionMode==="daypromo")', "Vaqt qo‘shish", "Seansni yopish",
+  "function barServiceSelected()", 'function addTime(n){let s=sessions.find(x=>x.pc===n);if(!s||!Number.isFinite(s.paidAmount)||s.sessionMode==="daypromo"||s.promoFree)', "Vaqt qo‘shish", "Seansni yopish",
   "bar xizmatlari", "192.168.88.110", "toggleSelected", "YO‘LAK", "vipBonuses", "selectedPcPanel", "renderSelectedPcPanel", "setSelectedPower", "setPcPower", "TO‘LANADIGAN JAMI", "Mijoz kelgan vaqt", "PC '+p.num+'"
 ];
 for (const token of required) {
@@ -139,4 +139,13 @@ for (const token of ['value="daypromo"', '40 000 so‘m (10:00–18:00)', 'promo
   if (!script.includes(token)) throw new Error("Missing daytime promotion session behavior: " + token);
 }
 if (!script.includes("function expireDayPromoSessions()") || !script.includes("DAY_PROMO_END demo") || !script.includes("expireDayPromoSessions();setInterval")) throw new Error("Daytime promo sessions must automatically end at 18:00");
+
+const startDialogSource = script.slice(script.indexOf("function openStartDialog("), script.indexOf("function toggleStartMode("));
+const papPos = startDialogSource.indexOf('<option value="pap">Pay After Play</option>');
+const paidPos = startDialogSource.indexOf('<option value="paid">Pullik ochish</option>');
+if (!(papPos >= 0 && papPos < paidPos)) throw new Error("Pay After Play must be the first session mode");
+for (const token of ['eligible.length>=10?eligible[0].num:null', 'mode!=="daypromo"&&eligible.length>=10', 'promoFree:isBonus', 'function sessionCost(s){if(s.promoFree)return 0', '9+1 BONUS · 0 so‘m']) {
+  if (!script.includes(token)) throw new Error("Missing 9+1 group promotion behavior: " + token);
+}
+if (!script.includes('!s.promoFree')) throw new Error("Free 9+1 PC must not allow paid time extension");
 console.log("Admin demo validation passed: JavaScript parses; 64 PCs, zone allocation, dual session modes, selected-session Stop, PC power controls, customers, bookings, confirmed multi-product bar cart, product images, hourly finance and manual-IP-only safeguards are present.");
