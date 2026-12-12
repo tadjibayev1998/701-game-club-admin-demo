@@ -269,6 +269,11 @@ if(!script.includes('costPrice<=0')||!script.includes('Kelgan (xarid) narxi')) t
 
 console.log("Admin demo validation passed: JavaScript parses; 64 PCs, zone allocation, dual session modes, selected-session Stop, PC power controls, customer/guest reminder bookings, login autocomplete search and selection, required phone, zone-first multi-PC selection with PC-derived count, no PC locking or end time, 20-minute no-show expiry, Pay After Play conversion, multi-product bar cart, product images, hourly finance and manual-IP-only safeguards are present.");
 
+
+const saleFn=script.slice(script.indexOf("function confirmBarCart()"),script.indexOf("\\nfunction doTopup()",script.indexOf("function confirmBarCart()")));
+for(const token of ['String(y.id)===String(x.id)','Number(p.stock)-qty','costPrice:unitCost','barSalesLedger.push(sale)','saveBarData();barCart=[]','renderProducts();renderAll()','Ombor, kunlik tushum va foyda hisoboti']) if(!saleFn.includes(token)) throw new Error("Live bar sale update missing: "+token);
+if(!html.includes('.session-charge-row{') || !html.includes('class="row session-charge-row"><span>SEANS NARXI</span>')) throw new Error("Session fee must be visually highlighted in the close-session summary");
+
 const warehouseStart=html.indexOf('<h2>Ombor — to‘liq qoldiq</h2>');
 const warehouseEnd=html.indexOf('</section>',warehouseStart);
 const warehousePage=html.slice(warehouseStart,warehouseEnd);
