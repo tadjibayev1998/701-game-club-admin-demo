@@ -18,7 +18,7 @@ const required = [
   "Seans rejimi", "Pullik ochish", "Pay After Play", "startMode", "startAmount", "paidAmount", "toggleStartMode", "POWER_ON_QUEUED", "openStartDialog", "confirmStartSelected",
   "newCustomer", "customerDetail", "newBooking", "newProduct",
   "customerCrmStats", "customerTopRows", "function customerStats(c)",
-  "function customerTopupTotal(c,amount)", "if(amount<30000)return amount", "vipBonuses[amount]", "30000:36000", "100000:140000", "200000:300000", "value=\"10000\">10 000", "value=\"20000\">20 000", "value=\"30000\">30 000", "function openQuickCustomerTopup()", "function continueQuickCustomerTopup()", "function searchQuickCustomerTopup()", "quickTopSearch", "quickTopResults", "c.login||\"\").toLowerCase().includes(q)", "Mijoz balansini to‘ldirish", "function openCustomerTopup(id)", "function confirmCustomerTopup(id)", "Balansni to‘ldirish", "Ichki admin qaydlari", "function toggleCustomerVip(id)", "function toggleCustomerStatus(id)", "function saveCustomerEdit(id)", "function addCustomerNote(id)", "walletTransactions", "adminEvents", "Mijozlar CRM", "function openBarPicker(n)", "function renderBarPicker()", "function confirmBarCart()", "function addBarCartItem(id)", "s.services.push({name:x.name,qty:x.qty,total,at:now})", "bar-product-grid", "prodImage",
+  "function customerTopupTotal(c,amount)", "if(amount<30000)return amount", "vipBonuses[amount]", "30000:36000", "100000:140000", "200000:300000", "value=\"10000\">10 000", "value=\"20000\">20 000", "value=\"30000\">30 000", "function openQuickCustomerTopup()", "function searchQuickCustomerTopup()", "quickTopSearch", "quickTopResults", "c.login||\"\").toLowerCase().includes(q)", "Mijoz balansini to‘ldirish", "function openCustomerTopup(id)", "function confirmCustomerTopup(id)", "Balansni to‘ldirish", "Ichki admin qaydlari", "function toggleCustomerVip(id)", "function toggleCustomerStatus(id)", "function saveCustomerEdit(id)", "function addCustomerNote(id)", "walletTransactions", "adminEvents", "Mijozlar CRM", "function openBarPicker(n)", "function renderBarPicker()", "function confirmBarCart()", "function addBarCartItem(id)", "s.services.push({name:x.name,qty:x.qty,total,at:now})", "bar-product-grid", "prodImage",
   "renderFinance", "saveTariffs", "saveBonuses", "IP manzillar",
   "MAC maydoni olib tashlangan", "sessionRows", "closedRows",
   "function barServiceSelected()", 'function addTime(n){let s=sessions.find(x=>x.pc===n);if(!s||!Number.isFinite(s.paidAmount)||s.sessionMode==="daypromo"||s.promoFree)', "Vaqt qo‘shish", "Seansni yopish",
@@ -28,6 +28,13 @@ for (const token of required) {
   if (!html.includes(token)) throw new Error("Missing required demo feature/invariant: " + token);
 }
 
+
+const quickTopupStart = script.indexOf("function openQuickCustomerTopup()");
+const quickTopupEnd = script.indexOf("function openCustomerTopup(id)", quickTopupStart);
+const quickTopupSource = script.slice(quickTopupStart, quickTopupEnd);
+if (!quickTopupSource.includes('if(!q){list.innerHTML="";return}') || !quickTopupSource.includes('openCustomerTopup(id)') || quickTopupSource.includes("Davom etish") || quickTopupSource.includes("continueQuickCustomerTopup")) {
+  throw new Error("Quick top-up must show no customer list before login search and open the top-up form immediately when a result is selected");
+}
 
 if (html.includes('data-page="pcs"') || html.includes('id="page-pcs"')) {
   throw new Error("Standalone computer-map page must be removed; the map belongs on the dashboard");
