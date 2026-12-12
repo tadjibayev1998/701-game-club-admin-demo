@@ -138,4 +138,5 @@ for (const token of ['x.session.services.map(z=>z.name+" ×"+z.qty+" — "+fmt(z
 for (const token of ['value="daypromo"', '40 000 so‘m (10:00–18:00)', 'promoAllowed=now.getHours()>=10&&now.getHours()<18', 'amount=40000', 'sessionMode:mode', 'new Date(now.getFullYear(),now.getMonth(),now.getDate(),18,0,0)', 's.sessionMode==="daypromo"', 's.sessionMode!=="daypromo"']) {
   if (!script.includes(token)) throw new Error("Missing daytime promotion session behavior: " + token);
 }
+if (!script.includes("function expireDayPromoSessions()") || !script.includes("DAY_PROMO_END demo") || !script.includes("expireDayPromoSessions();setInterval")) throw new Error("Daytime promo sessions must automatically end at 18:00");
 console.log("Admin demo validation passed: JavaScript parses; 64 PCs, zone allocation, dual session modes, selected-session Stop, PC power controls, customers, bookings, confirmed multi-product bar cart, product images, hourly finance and manual-IP-only safeguards are present.");
