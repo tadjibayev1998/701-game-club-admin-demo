@@ -251,8 +251,8 @@ for(const token of ['id="barDate"','id="barRevenue"','id="barSoldCount"','id="ba
 for(const forbidden of ['id="barProductCount"','id="barStockCount"','id="productRows"','id="warehouseList"','Mahsulotlar va ombor qoldig‘i','Ombor — to‘liq qoldiq','newProduct()']) if(barPage.includes(forbidden)) throw new Error("Product/warehouse management must be outside Bar: "+forbidden);
 const warehousePageStart=html.indexOf('<section class="page" id="page-warehouse">');
 const warehousePageEnd=html.indexOf('<section class="page"',warehousePageStart+20);
-const warehousePage=html.slice(warehousePageStart,warehousePageEnd);
-for(const token of ['id="barProductCount"','id="barStockCount"','id="productRows"','id="warehouseSku"','id="warehouseQty"','id="warehouseCost"','id="warehouseRetail"','id="warehouseList"']) if(!warehousePage.includes(token)) throw new Error("Warehouse page missing: "+token);
+const warehouseMarkup=html.slice(warehousePageStart,warehousePageEnd);
+for(const token of ['id="barProductCount"','id="barStockCount"','id="productRows"','id="warehouseSku"','id="warehouseQty"','id="warehouseCost"','id="warehouseRetail"','id="warehouseList"']) if(!warehouseMarkup.includes(token)) throw new Error("Warehouse page missing: "+token);
 if(!html.includes('data-page="warehouse"')||!html.includes('warehouse:"Ombor"')) throw new Error("Dedicated Warehouse navigation missing");
 const kassaStart=html.indexOf('<section class="page" id="page-cashier">');
 const kassaEnd=html.indexOf('<section class="page"',kassaStart+20);
