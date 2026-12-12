@@ -99,7 +99,7 @@ const powerStart = script.indexOf("function applyPcPower(");
 const powerEnd = script.indexOf("function renderSelectedPcPanel(", powerStart);
 const powerSource = script.slice(powerStart, powerEnd);
 if (html.includes('class="power-state"') || html.includes('class="power-dot"') || !html.includes('.pc.powered-on{border-color:#35d08a') || !html.includes('.pc.powered-off{border-color:#d94b55')) throw new Error("PC power state must be indicated by card color only, without ON/OFF text");
-for (const token of ['p.state="offline"', 'p.state=bookingForPc(p.num)?"reserved":"free"', 'pcs.forEach(p=>p.selected=false)', 'pcs.forEach(x=>x.selected=false)', 'activePc=null', 'function setSelectedPower(on)', 'function setPcPower(n,on)']) {
+for (const token of ['p.state="offline"', 'if(p.state==="offline")p.state="free"', 'pcs.forEach(p=>p.selected=false)', 'pcs.forEach(x=>x.selected=false)', 'activePc=null', 'function setSelectedPower(on)', 'function setPcPower(n,on)']) {
   if (!powerSource.includes(token)) throw new Error("PC power state/selection behavior missing: " + token);
 }
 if (!powerSource.includes("if(!on&&sessions.some(s=>s.pc===p.num))return false") || !powerSource.includes("closeModal();renderAll()")) {
