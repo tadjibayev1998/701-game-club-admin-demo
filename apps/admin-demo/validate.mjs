@@ -232,8 +232,8 @@ if (!script.includes('if(!c||c.status==="blocked")')) throw new Error("Blocked c
 const topupStart = script.indexOf("function customerTopupTotal(c,amount)");
 const topupEnd = script.indexOf("\\nfunction confirmCustomerTopup(", topupStart);
 const topupSource = script.slice(topupStart, topupEnd);
-if (!topupSource.includes("if(amount<30000)return amount") || !topupSource.includes("if(c.vip&&vipBonuses[amount])return vipBonuses[amount]") || !topupSource.includes("return bonuses[amount]||amount")) {
-  throw new Error("30,000 top-ups must earn the ordinary bonus for all customers; VIP bonus overrides only the 100,000 and 200,000 tiers");
+if (!topupSource.includes("if(amount<30000)return amount") || !topupSource.includes("if(c.vip&&vipBonuses[amount])return vipBonuses[amount]") || !topupSource.includes("return bonuses[amount]||amount") || !topupSource.includes("vipBonuses={50000:70000,100000:140000,200000:300000}")) {
+  throw new Error("VIP top-up bonuses must override the 50,000, 100,000 and 200,000 tiers (70,000; 140,000; 300,000)");
 }
 
 console.log("Admin demo validation passed: JavaScript parses; 64 PCs, zone allocation, dual session modes, selected-session Stop, PC power controls, customer/guest reminder bookings, login autocomplete search and selection, required phone, zone-first multi-PC selection with PC-derived count, no PC locking or end time, 20-minute no-show expiry, Pay After Play conversion, multi-product bar cart, product images, hourly finance and manual-IP-only safeguards are present.");
