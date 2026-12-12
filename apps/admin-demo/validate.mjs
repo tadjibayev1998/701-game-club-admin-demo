@@ -17,7 +17,8 @@ const required = [
   "length:64", "Main Zone", "Pro Zone", "Top Zone", "Elite Zone",
   "Seans rejimi", "Pullik ochish", "Pay After Play", "startMode", "startAmount", "paidAmount", "toggleStartMode", "POWER_ON_QUEUED", "openStartDialog", "confirmStartSelected",
   "newCustomer", "customerDetail", "newBooking", "newProduct",
-  "customerCrmStats", "customerTopRows", "function customerStats(c)", "function openQuickCustomerTopup()", "function continueQuickCustomerTopup()", "Mijoz balansini to‘ldirish", "function openCustomerTopup(id)", "function confirmCustomerTopup(id)", "Balansni to‘ldirish", "Ichki admin qaydlari", "function toggleCustomerVip(id)", "function toggleCustomerStatus(id)", "function saveCustomerEdit(id)", "function addCustomerNote(id)", "walletTransactions", "adminEvents", "Mijozlar CRM", "function openBarPicker(n)", "function renderBarPicker()", "function confirmBarCart()", "function addBarCartItem(id)", "s.services.push({name:x.name,qty:x.qty,total,at:now})", "bar-product-grid", "prodImage",
+  "customerCrmStats", "customerTopRows", "function customerStats(c)",
+  "function customerTopupTotal(c,amount)", "if(amount<=30000)return amount", "c.vip?vipBonuses:bonuses", "value=\"10000\">10 000", "value=\"20000\">20 000", "value=\"30000\">30 000", "+ Balans to‘ldirish", "function openQuickCustomerTopup()", "function continueQuickCustomerTopup()", "Mijoz balansini to‘ldirish", "function openCustomerTopup(id)", "function confirmCustomerTopup(id)", "Balansni to‘ldirish", "Ichki admin qaydlari", "function toggleCustomerVip(id)", "function toggleCustomerStatus(id)", "function saveCustomerEdit(id)", "function addCustomerNote(id)", "walletTransactions", "adminEvents", "Mijozlar CRM", "function openBarPicker(n)", "function renderBarPicker()", "function confirmBarCart()", "function addBarCartItem(id)", "s.services.push({name:x.name,qty:x.qty,total,at:now})", "bar-product-grid", "prodImage",
   "renderFinance", "saveTariffs", "saveBonuses", "IP manzillar",
   "MAC maydoni olib tashlangan", "sessionRows", "closedRows",
   "function barServiceSelected()", 'function addTime(n){let s=sessions.find(x=>x.pc===n);if(!s||!Number.isFinite(s.paidAmount)||s.sessionMode==="daypromo"||s.promoFree)', "Vaqt qo‘shish", "Seansni yopish",
@@ -226,5 +227,13 @@ if (!script.includes('customerId:x.customerId||customerForSession(x)?.id||null')
 if (!script.includes("profileTopAmount") || !script.includes("profileTopMethod") || !script.includes("profileTopType")) throw new Error("Customer profile top-up must include amount, payment method and bonus plan");
 if (!script.includes("walletTransactions.push") || !script.includes("Balans to‘ldirildi")) throw new Error("Customer profile top-up must write wallet and admin history");
 if (!script.includes('if(!c||c.status==="blocked")')) throw new Error("Blocked customers must not receive top-ups from their profile");
+
+
+const topupStart = script.indexOf("function customerTopupTotal(c,amount)");
+const topupEnd = script.indexOf("\\nfunction confirmCustomerTopup(", topupStart);
+const topupSource = script.slice(topupStart, topupEnd);
+if (!topupSource.includes("if(amount<=30000)return amount") || !topupSource.includes("c.vip?vipBonuses:bonuses")) {
+  throw new Error("Top-ups at or below 30,000 must have no bonus; VIP customers must use the separate VIP bonus table");
+}
 
 console.log("Admin demo validation passed: JavaScript parses; 64 PCs, zone allocation, dual session modes, selected-session Stop, PC power controls, customer/guest reminder bookings, login autocomplete search and selection, required phone, zone-first multi-PC selection with PC-derived count, no PC locking or end time, 20-minute no-show expiry, Pay After Play conversion, multi-product bar cart, product images, hourly finance and manual-IP-only safeguards are present.");
