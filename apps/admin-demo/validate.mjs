@@ -43,7 +43,7 @@ const detailFn = script.slice(script.indexOf("function renderSelectedPcPanel("),
 if (detailFn.includes("addServiceToSession") || detailFn.includes("setPcPower") || detailFn.includes("setSelectedPower")) {
   throw new Error("PC detail panel must not contain bar or power controls");
 }
-if (!detailFn.includes('Number.isFinite(s.paidAmount)&&s.sessionMode!==\"daypromo\"?\'<button class="btn primary" onclick="addTime(')) {
+if (!detailFn.includes('Number.isFinite(s.paidAmount)&&s.sessionMode!==\"daypromo\"&&!s.promoFree?\'<button class="btn primary" onclick="addTime(')) {
   throw new Error("Time extension must only appear for prepaid sessions");
 }
 if (!html.includes('onclick="barServiceSelected()">Bar xizmati</button>')) {
