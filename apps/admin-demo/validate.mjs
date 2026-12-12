@@ -247,11 +247,12 @@ if (!topupSource.includes("if(amount<30000)return amount") || !topupSource.inclu
 const barStart=html.indexOf('<section class="page" id="page-bar">');
 const barEnd=html.indexOf('<section class="page"',barStart+20);
 const barPage=html.slice(barStart,barEnd);
-for(const token of ['id="barDate"','id="barRevenue"','id="barSoldCount"','id="barProfit"','id="barHistoryRows"','id="barReportsPanel"','id="barWarehousePanel"','id="productRows"','id="warehouseList"']) if(!html.includes(token)) throw new Error("Bar must contain daily report and inline Warehouse: "+token);
+for(const token of ['id="barDate"','id="barRevenue"','id="barSoldCount"','id="barProfit"','id="barHistoryRows"','id="barReportsPanel"','id="barWarehousePanel"','id="warehouseList"']) if(!html.includes(token)) throw new Error("Bar must contain daily report and inline Warehouse: "+token);
 if(html.includes("barTabReports")||html.includes("barTabWarehouse")||html.includes("function showBarTab(tab)")||/id="barWarehousePanel"[^>]*display:none/.test(html)) throw new Error("Warehouse must be visible inline, not hidden behind tabs");
 const historyPos=barPage.indexOf('id="barHistoryRows"'),warehousePos=barPage.indexOf('id="barWarehousePanel"');if(historyPos<0||warehousePos<0||warehousePos<historyPos)throw new Error("Warehouse must appear below selected-day sales details");
 for(const forbidden of ['id="page-warehouse"','data-page="warehouse"','warehouse:"Ombor"']) if(html.includes(forbidden)) throw new Error("Warehouse must not be a separate navigation page: "+forbidden);
-for(const token of ['id="barProductCount"','id="barStockCount"','id="productRows"','id="warehouseSku"','id="warehouseQty"','id="warehouseCost"','id="warehouseRetail"','id="warehouseList"']) if(!barPage.includes(token)) throw new Error("Nested Warehouse controls missing from Bar: "+token);
+for(const token of ['id="barProductCount"','id="barStockCount"','id="warehouseSku"','id="warehouseQty"','id="warehouseCost"','id="warehouseRetail"','id="warehouseList"']) if(!barPage.includes(token)) throw new Error("Warehouse inventory controls missing from Bar: "+token);
+if(barPage.includes('id="productRows"')||barPage.includes('Mahsulotlar va ombor qoldig‘i')) throw new Error("Redundant product list panel must be removed above full warehouse stock");
 const kassaStart=html.indexOf('<section class="page" id="page-cashier">');
 const kassaEnd=html.indexOf('<section class="page"',kassaStart+20);
 const kassaPage=html.slice(kassaStart,kassaEnd);
