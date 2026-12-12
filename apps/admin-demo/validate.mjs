@@ -149,6 +149,6 @@ for (const token of ['eligible.length>=10?eligible[0].num:null', 'mode!=="daypro
 }
 if (!script.includes('!s.promoFree')) throw new Error("Free 9+1 PC must not allow paid time extension");
 
-for (const token of ['function customerForSession(s)', 'function customerInfoMarkup(s)', 'id="startCustomer"', 'customerId=Number(document.getElementById("startCustomer")?.value)||null', 'ID: #', 'Asosiy balans:', 'Bonus:', 'bar-charge-total', 'BAR XIZMATLARI JAMI']) { if (!html.includes(token) && !script.includes(token)) throw new Error("Missing customer/bar detail enhancement: " + token); }
+for (const token of ['function customerForSession(s)', 'function customerInfoMarkup(s)',  'customerId=null,customerName="Mehmon"', 'ID: #', 'Asosiy balans:', 'Bonus:', 'bar-charge-total', 'BAR XIZMATLARI JAMI']) { if (!html.includes(token) && !script.includes(token)) throw new Error("Missing customer/bar detail enhancement: " + token); }
 
 console.log("Admin demo validation passed: JavaScript parses; 64 PCs, zone allocation, dual session modes, selected-session Stop, PC power controls, customers, bookings, confirmed multi-product bar cart, product images, hourly finance and manual-IP-only safeguards are present.");
