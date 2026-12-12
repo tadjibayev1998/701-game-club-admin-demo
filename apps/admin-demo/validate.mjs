@@ -272,6 +272,9 @@ console.log("Admin demo validation passed: JavaScript parses; 64 PCs, zone alloc
 const warehouseStart=html.indexOf('<h2>Ombor — to‘liq qoldiq</h2>');
 const warehouseEnd=html.indexOf('</section>',warehouseStart);
 const warehousePage=html.slice(warehouseStart,warehouseEnd);
-for(const token of ['id="warehouseSku"','id="warehouseQty"','id="warehouseCost"','id="warehouseRetail"','id="warehouseRows"','Xarid narxi / dona','Sotish narxi / dona','Ombor tannarxi','Sotuv qiymati']) if(!warehousePage.includes(token)) throw new Error("Full warehouse inventory view missing: "+token);
+for(const token of ['id="warehouseSku"','id="warehouseQty"','id="warehouseCost"','id="warehouseRetail"','id="warehouseList"','Xarid narxi / dona','Sotish narxi / dona','Ombor tannarxi','Sotuv qiymati']) if(!warehousePage.includes(token)) throw new Error("Full warehouse inventory view missing: "+token);
 for(const token of ['function saveBarData()','701_demo_products','701_demo_bar_sales','function openStockIn(id)','function confirmStockIn(id)','p.stock=oldQty+qty','p.costPrice=(oldQty*oldCost+qty*cost)/(oldQty+qty)']) if(!script.includes(token)) throw new Error("Bar persistence or stock-in workflow missing: "+token);
 if(!script.includes('byId=Object.fromEntries(sales.map(x=>[String(x.productId||""),x]))')) throw new Error("Bar sales must reconcile by product ID, not mutable product name");
+
+if(!script.includes('renderProducts();renderAll();openPage("bar")')) throw new Error("Adding a product must refresh and reopen the Bar page immediately");
+if(!script.includes('class="warehouse-item"')||!script.includes('warehouse-item-qty')) throw new Error("Warehouse must render as a readable stock list");
