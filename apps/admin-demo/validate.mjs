@@ -247,7 +247,9 @@ if (!topupSource.includes("if(amount<30000)return amount") || !topupSource.inclu
 const barStart=html.indexOf('<section class="page" id="page-bar">');
 const barEnd=html.indexOf('<section class="page"',barStart+20);
 const barPage=html.slice(barStart,barEnd);
-for(const token of ['id="barDate"','id="barRevenue"','id="barSoldCount"','id="barProfit"','id="barHistoryRows"','id="barReportsPanel"','id="barWarehousePanel"','id="barTabReports"','id="barTabWarehouse"','id="productRows"','id="warehouseList"','function showBarTab(tab)']) if(!html.includes(token)) throw new Error("Bar must contain reports and nested Warehouse tab: "+token);
+for(const token of ['id="barDate"','id="barRevenue"','id="barSoldCount"','id="barProfit"','id="barHistoryRows"','id="barReportsPanel"','id="barWarehousePanel"','id="productRows"','id="warehouseList"']) if(!html.includes(token)) throw new Error("Bar must contain daily report and inline Warehouse: "+token);
+if(html.includes("barTabReports")||html.includes("barTabWarehouse")||html.includes("function showBarTab(tab)")||/id="barWarehousePanel"[^>]*display:none/.test(html)) throw new Error("Warehouse must be visible inline, not hidden behind tabs");
+const historyPos=barPage.indexOf('id="barHistoryRows"'),warehousePos=barPage.indexOf('id="barWarehousePanel"');if(historyPos<0||warehousePos<0||warehousePos<historyPos)throw new Error("Warehouse must appear below selected-day sales details");
 for(const forbidden of ['id="page-warehouse"','data-page="warehouse"','warehouse:"Ombor"']) if(html.includes(forbidden)) throw new Error("Warehouse must not be a separate navigation page: "+forbidden);
 for(const token of ['id="barProductCount"','id="barStockCount"','id="productRows"','id="warehouseSku"','id="warehouseQty"','id="warehouseCost"','id="warehouseRetail"','id="warehouseList"']) if(!barPage.includes(token)) throw new Error("Nested Warehouse controls missing from Bar: "+token);
 const kassaStart=html.indexOf('<section class="page" id="page-cashier">');
@@ -283,5 +285,5 @@ for(const token of ['Xarid: ','Sotuv: ','warehouse-item-qty','Kirim']) if(!scrip
 for(const token of ['function saveBarData()','701_demo_products','701_demo_bar_sales','function openStockIn(id)','function confirmStockIn(id)','p.stock=oldQty+qty','p.costPrice=(oldQty*oldCost+qty*cost)/(oldQty+qty)']) if(!script.includes(token)) throw new Error("Bar persistence or stock-in workflow missing: "+token);
 if(!script.includes('byId=Object.fromEntries(sales.map(x=>[String(x.productId||""),x]))')) throw new Error("Bar sales must reconcile by product ID, not mutable product name");
 
-if(!script.includes('renderProducts();renderAll();openPage("warehouse")') && !script.includes('saveBarData();closeModal();renderAll();openPage("warehouse")')) throw new Error("Saving product edits must refresh and keep the Warehouse page open");
+if(!script.includes('renderAll();openPage("bar");toast("Mahsulot saqlandi"')) throw new Error("Saving product edits must refresh and remain on the Bar page");
 if(!script.includes('class="warehouse-item"')||!script.includes('warehouse-item-qty')) throw new Error("Warehouse must render as a readable stock list");
