@@ -16,7 +16,8 @@ new Function(script);
 const required = [
   "length:64", "Main Zone", "Pro Zone", "Top Zone", "Elite Zone",
   "Seans rejimi", "Pullik ochish", "Pay After Play", "startMode", "startAmount", "paidAmount", "toggleStartMode", "POWER_ON_QUEUED", "openStartDialog", "confirmStartSelected",
-  "newCustomer", "customerDetail", "newBooking", "newProduct", "function openBarPicker(n)", "function renderBarPicker()", "function confirmBarCart()", "function addBarCartItem(id)", "s.services.push({name:x.name,qty:x.qty,total,at:now})", "bar-product-grid", "prodImage",
+  "newCustomer", "customerDetail", "newBooking", "newProduct",
+  "customerCrmStats", "customerTopRows", "function customerStats(c)", "function toggleCustomerVip(id)", "function toggleCustomerStatus(id)", "function saveCustomerEdit(id)", "function addCustomerNote(id)", "walletTransactions", "adminEvents", "Mijozlar CRM", "function openBarPicker(n)", "function renderBarPicker()", "function confirmBarCart()", "function addBarCartItem(id)", "s.services.push({name:x.name,qty:x.qty,total,at:now})", "bar-product-grid", "prodImage",
   "renderFinance", "saveTariffs", "saveBonuses", "IP manzillar",
   "MAC maydoni olib tashlangan", "sessionRows", "closedRows",
   "function barServiceSelected()", 'function addTime(n){let s=sessions.find(x=>x.pc===n);if(!s||!Number.isFinite(s.paidAmount)||s.sessionMode==="daypromo"||s.promoFree)', "Vaqt qo‘shish", "Seansni yopish",
@@ -214,4 +215,10 @@ if (!script.includes('b.status="started"') || !script.includes('targets=(b.pcs||
 if (!html.includes('PC band qilinmaydi') || !html.includes('Bron eslatmalari')) throw new Error("Admin UI must clearly label bookings as reminders, not reservations");
 for (const transition of ['b.status="started"', 'b.status="cancelled"', 'b.status="arrived"']) if (!script.includes(transition)) throw new Error("Booking lifecycle transition missing: "+transition);
 
-console.log("Admin demo validation passed: JavaScript parses; 64 PCs, zone allocation, dual session modes, selected-session Stop, PC power controls, customer/guest reminder bookings, login autocomplete search and selection, required phone, zone-first multi-PC selection with PC-derived count, no PC locking or end time, 20-minute no-show expiry, Pay After Play conversion, multi-product bar cart, product images, hourly finance and manual-IP-only safeguards are present.");
+
+if (!html.includes('id="customerFilter"') || !html.includes('id="customerSort"') || !html.includes('id="customerTopRows"')) throw new Error("Customer CRM filters and automatic ranking are required");
+if (!script.includes('c.vip=!c.vip') || !script.includes('Admin VIP maqomini berdi') || !script.includes('VIP maqomi o‘zgarmadi')) throw new Error("VIP membership must be changed only by explicit admin action, not by top-up package");
+if (!script.includes('c.status==="blocked"') || !script.includes('Bloklangan mijoz balansini to‘ldirib bo‘lmaydi')) throw new Error("Customer block status must prevent wallet top-ups");
+if (script.includes("'<div class=\"row\"><span>Parol</span><b>'+c.pass")) throw new Error("Customer profile must never display the password");
+if (!script.includes('customerId:x.customerId||customerForSession(x)?.id||null')) throw new Error("Closed sessions must retain customer identity for CRM statistics");
+\nconsole.log("Admin demo validation passed: JavaScript parses; 64 PCs, zone allocation, dual session modes, selected-session Stop, PC power controls, customer/guest reminder bookings, login autocomplete search and selection, required phone, zone-first multi-PC selection with PC-derived count, no PC locking or end time, 20-minute no-show expiry, Pay After Play conversion, multi-product bar cart, product images, hourly finance and manual-IP-only safeguards are present.");
