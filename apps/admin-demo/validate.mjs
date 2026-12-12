@@ -224,7 +224,7 @@ if (script.includes("'<div class=\"row\"><span>Parol</span><b>'+c.pass")) throw 
 if (!script.includes('customerId:x.customerId||customerForSession(x)?.id||null')) throw new Error("Closed sessions must retain customer identity for CRM statistics");
 
 
-if (!script.includes("profileTopAmount") || !script.includes("profileTopMethod") || !script.includes("profileTopType")) throw new Error("Customer profile top-up must include amount, payment method and bonus plan");
+if (!script.includes("profileTopAmount") || !script.includes("profileTopMethod") || !script.includes("customerTopupTotal(c,amount)")) throw new Error("Customer profile top-up must include amount, payment method and automatic customer-tier bonus calculation");
 if (!script.includes("walletTransactions.push") || !script.includes("Balans to‘ldirildi")) throw new Error("Customer profile top-up must write wallet and admin history");
 if (!script.includes('if(!c||c.status==="blocked")')) throw new Error("Blocked customers must not receive top-ups from their profile");
 
