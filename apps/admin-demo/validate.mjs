@@ -295,4 +295,4 @@ const financePageEnd=html.indexOf('<section class="page" id="page-network">',fin
 const financePage=html.slice(financePageStart,financePageEnd);
 for(const token of ['id="finRevenue"','id="finExpenses"','id="finProfit"','id="finCogs"','id="finCashExpected"','id="finCashActual"','id="financeExpenseRows"','id="financeIncomeRows"','id="financeBudget"','id="financeMonth"']) if(!financePage.includes(token)) throw new Error("Professional finance UI missing: "+token);
 for(const token of ['function addFinanceExpense()','function deleteFinanceExpense(id)','function saveFinanceBudget()','function saveFinanceData()','701_demo_finance_expenses','701_demo_transactions','Balans majburiyati','barSalesLedger.filter']) if(!script.includes(token)) throw new Error("Professional finance workflow missing: "+token);
-if(!script.includes('x.type==="session"||x.type==="bar"')||!script.includes('profit=rev-cogs-expenses')) throw new Error("Finance revenue/profit accounting policy missing");
+if(!script.includes('x.type==="session"||x.type==="bar"')||!script.includes('profit=rev-cogs-operatingExpenses')) throw new Error("Finance revenue/profit accounting policy missing");
