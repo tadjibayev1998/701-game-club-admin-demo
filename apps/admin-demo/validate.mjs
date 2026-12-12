@@ -288,3 +288,11 @@ if(!script.includes('byId=Object.fromEntries(sales.map(x=>[String(x.productId||"
 
 if(!script.includes('renderAll();openPage("bar");toast("Mahsulot saqlandi"')) throw new Error("Saving product edits must refresh and remain on the Bar page");
 if(!script.includes('class="warehouse-item"')||!script.includes('warehouse-item-qty')) throw new Error("Warehouse must render as a readable stock list");
+
+
+const financePageStart=html.indexOf('<section class="page" id="page-finance">');
+const financePageEnd=html.indexOf('<section class="page" id="page-network">',financePageStart);
+const financePage=html.slice(financePageStart,financePageEnd);
+for(const token of ['id="finRevenue"','id="finExpenses"','id="finProfit"','id="finCogs"','id="finCashExpected"','id="finCashActual"','id="financeExpenseRows"','id="financeIncomeRows"','id="financeBudget"','id="financeMonth"']) if(!financePage.includes(token)) throw new Error("Professional finance UI missing: "+token);
+for(const token of ['function addFinanceExpense()','function deleteFinanceExpense(id)','function saveFinanceBudget()','function saveFinanceData()','701_demo_finance_expenses','701_demo_transactions','Balans majburiyati','barSalesLedger.filter']) if(!script.includes(token)) throw new Error("Professional finance workflow missing: "+token);
+if(!script.includes('x.type==="session"||x.type==="bar"')||!script.includes('profit=rev-cogs-expenses')) throw new Error("Finance revenue/profit accounting policy missing");
