@@ -194,10 +194,10 @@ if (recentBlock.includes('bar-charge-row')) throw new Error("Dashboard bar servi
 const bookingPageStart = html.indexOf('<section class="page" id="page-bookings">');
 const bookingPageEnd = html.indexOf('<section class="page"', bookingPageStart + 20);
 const bookingPage = html.slice(bookingPageStart, bookingPageEnd);
-for (const token of ['id="bookingDate"', 'id="bookingType"', 'id="bookingCustomerId"', 'id="bookingGuestName"', 'id="bookingPhone"', 'id="bookingZone"', 'id="bookingPcChoices"', 'id="bookingStart"', 'id="bookingPeople"', 'id="bookingRows"', '20 daqiqa', 'PC’lar band qilinmaydi']) {
+for (const token of ['id="bookingDate"', 'id="bookingType"', 'id="bookingCustomerLogin"', 'id="bookingGuestName"', 'id="bookingPhone"', 'id="bookingZone"', 'id="bookingPcChoices"', 'id="bookingStart"', 'id="bookingRows"', '20 daqiqa', 'PC’lar band qilinmaydi']) {
   if (!html.includes(token)) throw new Error("Booking reminder form is missing: " + token);
 }
-for (const token of ['function saveBooking()', 'function lookupBookingCustomer()', 'function clearBookingCustomerLookup()', 'function bookingTypeChanged()', 'function updateBookingPcChoices()', 'function markBookingArrived(id)', 'function startBooked(id)', 'function syncBookingStates()', 'bookingActive=b=>b.status==="confirmed"||b.status==="arrived"', 'status:"confirmed"', 'b.status="missed"', '20*60000', 'selectedPcs[0]', 'pcs:selectedPcs', 'customerType:type', 'phone', 'sessionMode:"pap"']) {
+for (const token of ['function saveBooking()', 'function searchBookingCustomers()', 'function selectBookingCustomer(id)', 'function bookingTypeChanged()', 'function updateBookingPcChoices()', 'function markBookingArrived(id)', 'function startBooked(id)', 'function syncBookingStates()', 'bookingActive=b=>b.status==="confirmed"||b.status==="arrived"', 'status:"confirmed"', 'b.status="missed"', '20*60000', 'selectedPcs[0]', 'pcs:selectedPcs', 'people:selectedPcs.length', 'customerType:type', 'phone', 'sessionMode:"pap"']) {
   if (!script.includes(token)) throw new Error("Booking reminder workflow invariant missing: " + token);
 }
 if (!script.includes('b.customerType==="guest"){startBooked(id);return}') || !script.includes('ID li mijoz PC oldida login va parolini o‘zi kiritib sessiyani boshlaydi')) throw new Error("Guest arrival must auto-start Pay After Play; registered customers must self-login at the PC");
@@ -214,4 +214,4 @@ if (!script.includes('b.status="started"') || !script.includes('targets=(b.pcs||
 if (!html.includes('PC band qilinmaydi') || !html.includes('Bron eslatmalari')) throw new Error("Admin UI must clearly label bookings as reminders, not reservations");
 for (const transition of ['b.status="started"', 'b.status="cancelled"', 'b.status="arrived"']) if (!script.includes(transition)) throw new Error("Booking lifecycle transition missing: "+transition);
 
-console.log("Admin demo validation passed: JavaScript parses; 64 PCs, zone allocation, dual session modes, selected-session Stop, PC power controls, customer/guest reminder bookings, ID lookup, required phone, zone-first multi-PC selection, no PC locking or end time, 20-minute no-show expiry, Pay After Play conversion, multi-product bar cart, product images, hourly finance and manual-IP-only safeguards are present.");
+console.log("Admin demo validation passed: JavaScript parses; 64 PCs, zone allocation, dual session modes, selected-session Stop, PC power controls, customer/guest reminder bookings, login autocomplete search and selection, required phone, zone-first multi-PC selection with PC-derived count, no PC locking or end time, 20-minute no-show expiry, Pay After Play conversion, multi-product bar cart, product images, hourly finance and manual-IP-only safeguards are present.");
