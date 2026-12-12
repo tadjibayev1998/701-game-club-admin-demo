@@ -255,7 +255,7 @@ const kassaPage=html.slice(kassaStart,kassaEnd);
 for(const token of ['id="cashCash"','id="cardCash"','id="barCash"','id="allCash"']) if(!kassaPage.includes(token)) throw new Error("Separate Kassa page missing cash summary: "+token);
 for(const forbidden of ['id="topCustomer"','id="topAmount"','doTopup()','id="productRows"']) if(kassaPage.includes(forbidden)) throw new Error("Kassa page must not contain top-up or product-management controls: "+forbidden);
 if(!html.includes('data-page="cashier"')||!script.includes('function renderCashier()')) throw new Error("Kassa navigation and summary rendering must remain separate from Bar");
-if(!script.includes('function barSalesSummary()')||!script.includes('costPrice')||!script.includes('function saveProductEdit(id)')) throw new Error("Bar cost, sales and profit tracking missing");
+if(!script.includes('function barSalesSummary(date)')||!script.includes('costPrice')||!script.includes('function saveProductEdit(id)')) throw new Error("Bar cost, sales and profit tracking missing");
 
 
 const dailyBarStart=html.indexOf('<section class="page" id="page-bar">');
