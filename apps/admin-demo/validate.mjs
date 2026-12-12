@@ -263,7 +263,7 @@ const dailyBarEnd=html.indexOf('<section class="page"',dailyBarStart+20);
 const dailyBar=html.slice(dailyBarStart,dailyBarEnd);
 for(const token of ['id="barDate"','id="barRevenue"','id="barCostTotal"','id="barProfit"','id="barStockCount"','Omborda qoldi','id="barHistoryRows"']) if(!dailyBar.includes(token)) throw new Error("Bar daily sales, profit, or remaining-stock display missing: "+token);
 if(!script.includes('function barSalesSummary(date)')||!script.includes('dateKey(x.at)===date')||!script.includes('rows=[...barSalesLedger,...legacy]')) throw new Error("Bar report must filter the independent sales ledger by selected date");
-if(!script.includes('costPrice:p.costPrice')||!script.includes('unitPrice:x.price')||!script.includes('barSalesLedger.push(sale)')||!script.includes('productId:p.id')) throw new Error("Each bar sale must preserve product ID and purchase/sale price snapshots in the independent ledger");
+if(!script.includes('costPrice:unitCost')||!script.includes('unitPrice,pc:servedPc')||!script.includes('barSalesLedger.push(sale)')||!script.includes('productId:p.id')) throw new Error("Each bar sale must preserve product ID and purchase/sale price snapshots in the independent ledger");
 if(!script.includes('x.revenue-x.cost')||!script.includes('barCostTotal')||!script.includes('barProfit')) throw new Error("Bar gross profit must be calculated from saved purchase cost and sales revenue");
 if(!script.includes('costPrice<=0')||!script.includes('Kelgan (xarid) narxi')) throw new Error("New bar products must require a valid purchase cost");
 
