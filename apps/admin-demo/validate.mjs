@@ -205,7 +205,7 @@ if (html.includes('id="bookingEnd"') || script.includes('bookingDateTime(b,b.end
 if (script.includes('startAt<bookingDateTime') || script.includes('endAt>bookingDateTime')) throw new Error("Reminder bookings must not block overlapping PC bookings");
 if (script.includes('p.state=bookingForPc(p.num)?"reserved":"free"') || script.includes('p.state=reserved?"reserved":"free"')) throw new Error("Booking reminders must not reserve PCs");
 if (!script.includes('if(!phone){toast("Telefon raqami majburiy")') || !script.includes('!/^\\+?[0-9 ()-]{7,20}$/.test(phone)')) throw new Error("Booking phone must be mandatory and validated");
-if (!script.includes('name||"Mehmon"') || !script.includes('type==="guest"')) throw new Error("Guest name must remain optional and guest type must be stored");
+if (!script.includes('guestName||"Mehmon"') || !script.includes('type==="guest"')) throw new Error("Guest name must remain optional and guest type must be stored");
 if (!script.includes('b.status="started"') || !script.includes('targets=(b.pcs||[b.pc])')) throw new Error("A multi-PC reminder must support starting all selected PC sessions");
 if (!html.includes('PC band qilinmaydi') || !html.includes('Bron eslatmalari')) throw new Error("Admin UI must clearly label bookings as reminders, not reservations");
 for (const transition of ['b.status="started"', 'b.status="cancelled"', 'b.status="arrived"']) if (!script.includes(transition)) throw new Error("Booking lifecycle transition missing: "+transition);
