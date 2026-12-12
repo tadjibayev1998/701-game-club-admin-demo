@@ -19,7 +19,7 @@ const required = [
   "newCustomer", "customerDetail", "newBooking", "newProduct", "function openBarPicker(n)", "function renderBarPicker()", "function confirmBarCart()", "function addBarCartItem(id)", "s.services.push({name:x.name,qty:x.qty,total,at:now})", "bar-product-grid", "prodImage",
   "renderFinance", "saveTariffs", "saveBonuses", "IP manzillar",
   "MAC maydoni olib tashlangan", "sessionRows", "closedRows",
-  "function barServiceSelected()", "function addTime(n){let s=sessions.find(x=>x.pc===n);if(!s||!Number.isFinite(s.paidAmount)||s.sessionMode==="daypromo")", "Vaqt qo‘shish", "Seansni yopish",
+  "function barServiceSelected()", 'function addTime(n){let s=sessions.find(x=>x.pc===n);if(!s||!Number.isFinite(s.paidAmount)||s.sessionMode==="daypromo")', "Vaqt qo‘shish", "Seansni yopish",
   "bar xizmatlari", "192.168.88.110", "toggleSelected", "YO‘LAK", "vipBonuses", "selectedPcPanel", "renderSelectedPcPanel", "setSelectedPower", "setPcPower", "TO‘LANADIGAN JAMI", "Mijoz kelgan vaqt", "PC '+p.num+'"
 ];
 for (const token of required) {
