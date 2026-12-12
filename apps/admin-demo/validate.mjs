@@ -247,8 +247,13 @@ if (!topupSource.includes("if(amount<30000)return amount") || !topupSource.inclu
 const barStart=html.indexOf('<section class="page" id="page-bar">');
 const barEnd=html.indexOf('<section class="page"',barStart+20);
 const barPage=html.slice(barStart,barEnd);
-for(const token of ['id="barProductCount"','id="barStockCount"','id="barSoldCount"','id="barRevenue"','id="productRows"','id="barHistoryRows"']) if(!barPage.includes(token)) throw new Error("Bar page missing: "+token);
-for(const forbidden of ['id="topCustomer"','id="topAmount"','id="topMethod"','id="topType"','doTopup()','Naqd tushum','Karta tushum','Kassa va bar']) if(barPage.includes(forbidden)) throw new Error("Cashier/top-up remains in Bar page: "+forbidden);
+for(const token of ['id="barDate"','id="barRevenue"','id="barSoldCount"','id="barProfit"','id="barHistoryRows"']) if(!barPage.includes(token)) throw new Error("Bar sales report missing: "+token);
+for(const forbidden of ['id="barProductCount"','id="barStockCount"','id="productRows"','id="warehouseList"','Mahsulotlar va ombor qoldig‘i','Ombor — to‘liq qoldiq','newProduct()']) if(barPage.includes(forbidden)) throw new Error("Product/warehouse management must be outside Bar: "+forbidden);
+const warehouseStart=html.indexOf('<section class="page" id="page-warehouse">');
+const warehouseEnd=html.indexOf('<section class="page"',warehouseStart+20);
+const warehousePage=html.slice(warehouseStart,warehouseEnd);
+for(const token of ['id="barProductCount"','id="barStockCount"','id="productRows"','id="warehouseSku"','id="warehouseQty"','id="warehouseCost"','id="warehouseRetail"','id="warehouseList"']) if(!warehousePage.includes(token)) throw new Error("Warehouse page missing: "+token);
+if(!html.includes('data-page="warehouse"')||!html.includes('warehouse:"Ombor"')) throw new Error("Dedicated Warehouse navigation missing");
 const kassaStart=html.indexOf('<section class="page" id="page-cashier">');
 const kassaEnd=html.indexOf('<section class="page"',kassaStart+20);
 const kassaPage=html.slice(kassaStart,kassaEnd);
@@ -261,7 +266,7 @@ if(!script.includes('function barSalesSummary(date)')||!script.includes('costPri
 const dailyBarStart=html.indexOf('<section class="page" id="page-bar">');
 const dailyBarEnd=html.indexOf('<section class="page"',dailyBarStart+20);
 const dailyBar=html.slice(dailyBarStart,dailyBarEnd);
-for(const token of ['id="barDate"','id="barRevenue"','id="barProfit"','id="barStockCount"','Omborda qoldi','id="barHistoryRows"']) if(!dailyBar.includes(token)) throw new Error("Bar daily sales, profit, or remaining-stock display missing: "+token);
+for(const token of ['id="barDate"','id="barRevenue"','id="barProfit"','id="barSoldCount"','id="barHistoryRows"']) if(!dailyBar.includes(token)) throw new Error("Bar daily sales and profit report missing: "+token);
 if(!script.includes('function barSalesSummary(date)')||!script.includes('dateKey(x.at)===date')||!script.includes('rows=[...barSalesLedger,...legacy]')) throw new Error("Bar report must filter the independent sales ledger by selected date");
 if(!script.includes('costPrice:unitCost')||!script.includes('unitPrice,pc:servedPc')||!script.includes('barSalesLedger.push(sale)')||!script.includes('productId:p.id')) throw new Error("Each bar sale must preserve product ID and purchase/sale price snapshots in the independent ledger");
 if(!script.includes('x.revenue-x.cost')||!script.includes('barProfit')||!script.includes('sale.costPrice=cost')||!script.includes('Number(product?.costPrice)||0')) throw new Error("Bar gross profit must be calculated from saved purchase cost and sales revenue");
@@ -282,5 +287,5 @@ for(const token of ['Xarid: ','Sotuv: ','warehouse-item-qty','Kirim']) if(!scrip
 for(const token of ['function saveBarData()','701_demo_products','701_demo_bar_sales','function openStockIn(id)','function confirmStockIn(id)','p.stock=oldQty+qty','p.costPrice=(oldQty*oldCost+qty*cost)/(oldQty+qty)']) if(!script.includes(token)) throw new Error("Bar persistence or stock-in workflow missing: "+token);
 if(!script.includes('byId=Object.fromEntries(sales.map(x=>[String(x.productId||""),x]))')) throw new Error("Bar sales must reconcile by product ID, not mutable product name");
 
-if(!script.includes('renderProducts();renderAll();openPage("bar")')) throw new Error("Adding a product must refresh and reopen the Bar page immediately");
+if(!script.includes('renderProducts();renderAll();openPage("warehouse")') && !script.includes('saveBarData();closeModal();renderAll();openPage("warehouse")')) throw new Error("Saving product edits must refresh and keep the Warehouse page open");
 if(!script.includes('class="warehouse-item"')||!script.includes('warehouse-item-qty')) throw new Error("Warehouse must render as a readable stock list");
