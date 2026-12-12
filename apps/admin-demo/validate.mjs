@@ -200,6 +200,10 @@ for (const token of ['id="bookingDate"', 'id="bookingType"', 'id="bookingCustome
 for (const token of ['function saveBooking()', 'function lookupBookingCustomer()', 'function clearBookingCustomerLookup()', 'function bookingTypeChanged()', 'function updateBookingPcChoices()', 'function markBookingArrived(id)', 'function startBooked(id)', 'function syncBookingStates()', 'bookingActive=b=>b.status==="confirmed"||b.status==="arrived"', 'status:"confirmed"', 'b.status="missed"', '20*60000', 'selectedPcs[0]', 'pcs:selectedPcs', 'customerType:type', 'phone', 'sessionMode:"pap"']) {
   if (!script.includes(token)) throw new Error("Booking reminder workflow invariant missing: " + token);
 }
+if (!script.includes('b.customerType==="guest"){startBooked(id);return}') || !script.includes('ID li mijoz PC oldida login va parolini o‘zi kiritib sessiyani boshlaydi')) throw new Error("Guest arrival must auto-start Pay After Play; registered customers must self-login at the PC");
+if (!script.includes('if(b.customerType!=="guest")') || !script.includes('sessionMode:"pap"')) throw new Error("Only guest bookings may be started by the admin booking action, using Pay After Play");
+if (!html.includes('Pay After Play boshlash') || !html.includes('Mijoz PC’da login/parol bilan o‘zi kiradi')) throw new Error("Booking actions must distinguish guest start from registered-customer self login");
+
 if (!html.includes('<th>Sana</th>') || !html.includes('Kelish vaqti') || !html.includes('<th>Holat</th>')) throw new Error("Booking list must show date, arrival time, and status");
 if (html.includes('id="bookingEnd"') || script.includes('bookingDateTime(b,b.end)') || script.includes('endAt')) throw new Error("Booking end time must be removed");
 if (script.includes('startAt<bookingDateTime') || script.includes('endAt>bookingDateTime')) throw new Error("Reminder bookings must not block overlapping PC bookings");
