@@ -124,4 +124,18 @@ for (const token of ["function stopSelectedSessions()", "function confirmStopSel
 for (const forbidden of ["Barchasini belgilash", "Guruhlab seans boshlash", "Guruhlab Pay After Play", "Guruhlab seansni yopish", "Belgilashni bekor qilish", "PC’larni yoqish", "PC’larni o‘chirish"]) {
   if (html.includes(forbidden)) throw new Error("Obsolete dashboard control remains: " + forbidden);
 }
+
+// Bar service confirmation clears the PC selection marker after the order is attached.
+if (!script.includes('pcs[servedPc-1].selected=false') || !script.includes('if(activePc===servedPc)activePc=null')) {
+  throw new Error("Confirmed bar service must clear the served PC selection marker");
+}
+const groupStopStart = script.indexOf("function stopSelectedSessions()");
+const groupStopEnd = script.indexOf("function confirmStopSelected()", groupStopStart);
+const groupStopSource = script.slice(groupStopStart, groupStopEnd);
+for (const token of ['x.session.services.map(z=>z.name+" ×"+z.qty+" — "+fmt(z.total))', '"Bar xizmati yo‘q"', 'fmt(x.fee)', 'fmt(x.bar)']) {
+  if (!groupStopSource.includes(token)) throw new Error("Group Stop must show each PC's itemized bar services and split session/bar totals");
+}
+for (const token of ['value="daypromo"', '40 000 so‘m (10:00–18:00)', 'promoAllowed=now.getHours()>=10&&now.getHours()<18', 'amount=40000', 'sessionMode:mode', 'new Date(now.getFullYear(),now.getMonth(),now.getDate(),18,0,0)', 's.sessionMode==="daypromo"', 's.sessionMode!=="daypromo"']) {
+  if (!script.includes(token)) throw new Error("Missing daytime promotion session behavior: " + token);
+}
 console.log("Admin demo validation passed: JavaScript parses; 64 PCs, zone allocation, dual session modes, selected-session Stop, PC power controls, customers, bookings, confirmed multi-product bar cart, product images, hourly finance and manual-IP-only safeguards are present.");
