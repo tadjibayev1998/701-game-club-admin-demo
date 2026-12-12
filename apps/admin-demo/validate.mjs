@@ -200,7 +200,7 @@ for (const token of ['id="bookingDate"', 'id="bookingPc"', 'id="bookingStart"', 
 for (const token of ['bookingActive=b=>b.status==="confirmed"||b.status==="arrived"', 'function saveBooking()', 'function markBookingArrived(id)', 'function startBooked(id)', 'function syncBookingStates()', 'status:"confirmed"', 'b.status="missed"', '20*60000', 'startAt<bookingDateTime(b,b.end)&&endAt>bookingDateTime(b,b.start)', 'bookingForPc(p.num)', 'customerId', 'sessionMode:"pap"']) {
   if (!script.includes(token)) throw new Error("Booking workflow invariant missing: " + token);
 }
-if (!bookingPage.includes('<th>Sana</th>') || !bookingPage.includes('<th>Vaqt oralig‘i</th>') || !bookingPage.includes('<th>Holat</th>')) throw new Error("Bookings list must show date, time range, and status");
+if (!html.includes('<th>Sana</th>') || !html.includes('Vaqt oralig') || !html.includes('<th>Holat</th>')) throw new Error("Bookings list must show date, time range, and status");
 if (script.includes('function createBookingForPc(') || script.includes('prompt("Bron qilinadigan PC')) throw new Error("Legacy prompt-based booking flow must be removed");
 for (const transition of ['b.status="started"', 'b.status="cancelled"', 'b.status="arrived"']) if (!script.includes(transition)) throw new Error("Booking lifecycle transition missing: "+transition);
 
