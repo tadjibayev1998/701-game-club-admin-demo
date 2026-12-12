@@ -261,10 +261,10 @@ if(!script.includes('function barSalesSummary(date)')||!script.includes('costPri
 const dailyBarStart=html.indexOf('<section class="page" id="page-bar">');
 const dailyBarEnd=html.indexOf('<section class="page"',dailyBarStart+20);
 const dailyBar=html.slice(dailyBarStart,dailyBarEnd);
-for(const token of ['id="barDate"','id="barRevenue"','id="barCostTotal"','id="barProfit"','id="barStockCount"','Omborda qoldi','id="barHistoryRows"']) if(!dailyBar.includes(token)) throw new Error("Bar daily sales, profit, or remaining-stock display missing: "+token);
+for(const token of ['id="barDate"','id="barRevenue"','id="barProfit"','id="barStockCount"','Omborda qoldi','id="barHistoryRows"']) if(!dailyBar.includes(token)) throw new Error("Bar daily sales, profit, or remaining-stock display missing: "+token);
 if(!script.includes('function barSalesSummary(date)')||!script.includes('dateKey(x.at)===date')||!script.includes('rows=[...barSalesLedger,...legacy]')) throw new Error("Bar report must filter the independent sales ledger by selected date");
 if(!script.includes('costPrice:unitCost')||!script.includes('unitPrice,pc:servedPc')||!script.includes('barSalesLedger.push(sale)')||!script.includes('productId:p.id')) throw new Error("Each bar sale must preserve product ID and purchase/sale price snapshots in the independent ledger");
-if(!script.includes('x.revenue-x.cost')||!script.includes('barCostTotal')||!script.includes('barProfit')) throw new Error("Bar gross profit must be calculated from saved purchase cost and sales revenue");
+if(!script.includes('x.revenue-x.cost')||!script.includes('barProfit')||!script.includes('sale.costPrice=cost')||!script.includes('Number(product?.costPrice)||0')) throw new Error("Bar gross profit must be calculated from saved purchase cost and sales revenue");
 if(!script.includes('costPrice<=0')||!script.includes('Kelgan (xarid) narxi')) throw new Error("New bar products must require a valid purchase cost");
 
 console.log("Admin demo validation passed: JavaScript parses; 64 PCs, zone allocation, dual session modes, selected-session Stop, PC power controls, customer/guest reminder bookings, login autocomplete search and selection, required phone, zone-first multi-PC selection with PC-derived count, no PC locking or end time, 20-minute no-show expiry, Pay After Play conversion, multi-product bar cart, product images, hourly finance and manual-IP-only safeguards are present.");
