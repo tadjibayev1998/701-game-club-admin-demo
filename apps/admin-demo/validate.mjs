@@ -194,14 +194,20 @@ if (recentBlock.includes('bar-charge-row')) throw new Error("Dashboard bar servi
 const bookingPageStart = html.indexOf('<section class="page" id="page-bookings">');
 const bookingPageEnd = html.indexOf('<section class="page"', bookingPageStart + 20);
 const bookingPage = html.slice(bookingPageStart, bookingPageEnd);
-for (const token of ['id="bookingDate"', 'id="bookingPc"', 'id="bookingStart"', 'id="bookingEnd"', 'id="bookingPeople"', 'id="bookingRows"', '20 daqiqa', 'Oldindan to‘lov talab qilinmaydi']) {
-  if (!html.includes(token)) throw new Error("Booking form is missing: " + token);
+for (const token of ['id="bookingDate"', 'id="bookingType"', 'id="bookingCustomerId"', 'id="bookingGuestName"', 'id="bookingPhone"', 'id="bookingZone"', 'id="bookingPcChoices"', 'id="bookingStart"', 'id="bookingPeople"', 'id="bookingRows"', '20 daqiqa', 'PC’lar band qilinmaydi']) {
+  if (!html.includes(token)) throw new Error("Booking reminder form is missing: " + token);
 }
-for (const token of ['bookingActive=b=>b.status==="confirmed"||b.status==="arrived"', 'function saveBooking()', 'function markBookingArrived(id)', 'function startBooked(id)', 'function syncBookingStates()', 'status:"confirmed"', 'b.status="missed"', '20*60000', 'startAt<bookingDateTime(b,b.end)&&endAt>bookingDateTime(b,b.start)', 'bookingForPc(p.num)', 'customerId', 'sessionMode:"pap"']) {
-  if (!script.includes(token)) throw new Error("Booking workflow invariant missing: " + token);
+for (const token of ['function saveBooking()', 'function lookupBookingCustomer()', 'function bookingTypeChanged()', 'function updateBookingPcChoices()', 'function markBookingArrived(id)', 'function startBooked(id)', 'function syncBookingStates()', 'bookingActive=b=>b.status==="confirmed"||b.status==="arrived"', 'status:"confirmed"', 'b.status="missed"', '20*60000', 'selectedPcs[0]', 'pcs:selectedPcs', 'customerType:type', 'phone', 'sessionMode:"pap"']) {
+  if (!script.includes(token)) throw new Error("Booking reminder workflow invariant missing: " + token);
 }
-if (!html.includes('<th>Sana</th>') || !html.includes('Vaqt oralig') || !html.includes('<th>Holat</th>')) throw new Error("Bookings list must show date, time range, and status");
-if (script.includes('function createBookingForPc(') || script.includes('prompt("Bron qilinadigan PC')) throw new Error("Legacy prompt-based booking flow must be removed");
+if (!html.includes('<th>Sana</th>') || !html.includes('Kelish vaqti') || !html.includes('<th>Holat</th>')) throw new Error("Booking list must show date, arrival time, and status");
+if (html.includes('id="bookingEnd"') || script.includes('bookingDateTime(b,b.end)') || script.includes('endAt')) throw new Error("Booking end time must be removed");
+if (script.includes('startAt<bookingDateTime') || script.includes('endAt>bookingDateTime')) throw new Error("Reminder bookings must not block overlapping PC bookings");
+if (script.includes('p.state=bookingForPc(p.num)?"reserved":"free"') || script.includes('p.state=reserved?"reserved":"free"')) throw new Error("Booking reminders must not reserve PCs");
+if (!script.includes('if(!phone){toast("Telefon raqami majburiy")') || !script.includes('!/^\\+?[0-9 ()-]{7,20}$/.test(phone)')) throw new Error("Booking phone must be mandatory and validated");
+if (!script.includes('name||"Mehmon"') || !script.includes('type==="guest"')) throw new Error("Guest name must remain optional and guest type must be stored");
+if (!script.includes('b.status="started"') || !script.includes('targets=(b.pcs||[b.pc])')) throw new Error("A multi-PC reminder must support starting all selected PC sessions");
+if (!html.includes('PC band qilinmaydi') || !html.includes('Bron eslatmalari')) throw new Error("Admin UI must clearly label bookings as reminders, not reservations");
 for (const transition of ['b.status="started"', 'b.status="cancelled"', 'b.status="arrived"']) if (!script.includes(transition)) throw new Error("Booking lifecycle transition missing: "+transition);
 
-console.log("Admin demo validation passed: JavaScript parses; 64 PCs, zone allocation, dual session modes, selected-session Stop, PC power controls, customers, date/time bookings with overlap prevention and 20-minute no-show expiry, Pay After Play conversion, multi-product bar cart, product images, hourly finance and manual-IP-only safeguards are present.");
+console.log("Admin demo validation passed: JavaScript parses; 64 PCs, zone allocation, dual session modes, selected-session Stop, PC power controls, customer/guest reminder bookings, ID lookup, required phone, zone-first multi-PC selection, no PC locking or end time, 20-minute no-show expiry, Pay After Play conversion, multi-product bar cart, product images, hourly finance and manual-IP-only safeguards are present.");
