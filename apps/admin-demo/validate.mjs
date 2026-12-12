@@ -17,7 +17,7 @@ const required = [
   "length:64", "Main Zone", "Pro Zone", "Top Zone", "Elite Zone",
   "Seans rejimi", "Pullik ochish", "Pay After Play", "startMode", "startAmount", "paidAmount", "toggleStartMode", "POWER_ON_QUEUED", "openStartDialog", "confirmStartSelected",
   "newCustomer", "customerDetail", "newBooking", "newProduct",
-  "customerCrmStats", "customerTopRows", "function customerStats(c)", "function toggleCustomerVip(id)", "function toggleCustomerStatus(id)", "function saveCustomerEdit(id)", "function addCustomerNote(id)", "walletTransactions", "adminEvents", "Mijozlar CRM", "function openBarPicker(n)", "function renderBarPicker()", "function confirmBarCart()", "function addBarCartItem(id)", "s.services.push({name:x.name,qty:x.qty,total,at:now})", "bar-product-grid", "prodImage",
+  "customerCrmStats", "customerTopRows", "function customerStats(c)", "function openCustomerTopup(id)", "function confirmCustomerTopup(id)", "Balansni to‘ldirish", "Ichki admin qaydlari", "function toggleCustomerVip(id)", "function toggleCustomerStatus(id)", "function saveCustomerEdit(id)", "function addCustomerNote(id)", "walletTransactions", "adminEvents", "Mijozlar CRM", "function openBarPicker(n)", "function renderBarPicker()", "function confirmBarCart()", "function addBarCartItem(id)", "s.services.push({name:x.name,qty:x.qty,total,at:now})", "bar-product-grid", "prodImage",
   "renderFinance", "saveTariffs", "saveBonuses", "IP manzillar",
   "MAC maydoni olib tashlangan", "sessionRows", "closedRows",
   "function barServiceSelected()", 'function addTime(n){let s=sessions.find(x=>x.pc===n);if(!s||!Number.isFinite(s.paidAmount)||s.sessionMode==="daypromo"||s.promoFree)', "Vaqt qo‘shish", "Seansni yopish",
@@ -221,5 +221,10 @@ if (!script.includes('c.vip=!c.vip') || !script.includes('Admin VIP maqomini ber
 if (!script.includes('c.status==="blocked"') || !script.includes('Bloklangan mijoz balansini to‘ldirib bo‘lmaydi')) throw new Error("Customer block status must prevent wallet top-ups");
 if (script.includes("'<div class=\"row\"><span>Parol</span><b>'+c.pass")) throw new Error("Customer profile must never display the password");
 if (!script.includes('customerId:x.customerId||customerForSession(x)?.id||null')) throw new Error("Closed sessions must retain customer identity for CRM statistics");
+
+
+if (!script.includes("profileTopAmount") || !script.includes("profileTopMethod") || !script.includes("profileTopType")) throw new Error("Customer profile top-up must include amount, payment method and bonus plan");
+if (!script.includes("walletTransactions.push") || !script.includes("Balans to‘ldirildi")) throw new Error("Customer profile top-up must write wallet and admin history");
+if (!script.includes('if(!c||c.status==="blocked")')) throw new Error("Blocked customers must not receive top-ups from their profile");
 
 console.log("Admin demo validation passed: JavaScript parses; 64 PCs, zone allocation, dual session modes, selected-session Stop, PC power controls, customer/guest reminder bookings, login autocomplete search and selection, required phone, zone-first multi-PC selection with PC-derived count, no PC locking or end time, 20-minute no-show expiry, Pay After Play conversion, multi-product bar cart, product images, hourly finance and manual-IP-only safeguards are present.");
