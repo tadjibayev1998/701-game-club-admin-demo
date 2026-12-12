@@ -247,13 +247,9 @@ if (!topupSource.includes("if(amount<30000)return amount") || !topupSource.inclu
 const barStart=html.indexOf('<section class="page" id="page-bar">');
 const barEnd=html.indexOf('<section class="page"',barStart+20);
 const barPage=html.slice(barStart,barEnd);
-for(const token of ['id="barDate"','id="barRevenue"','id="barSoldCount"','id="barProfit"','id="barHistoryRows"']) if(!barPage.includes(token)) throw new Error("Bar sales report missing: "+token);
-for(const forbidden of ['id="barProductCount"','id="barStockCount"','id="productRows"','id="warehouseList"','Mahsulotlar va ombor qoldig‘i','Ombor — to‘liq qoldiq','newProduct()']) if(barPage.includes(forbidden)) throw new Error("Product/warehouse management must be outside Bar: "+forbidden);
-const warehousePageStart=html.indexOf('<section class="page" id="page-warehouse">');
-const warehousePageEnd=html.indexOf('<section class="page"',warehousePageStart+20);
-const warehouseMarkup=html.slice(warehousePageStart,warehousePageEnd);
-for(const token of ['id="barProductCount"','id="barStockCount"','id="productRows"','id="warehouseSku"','id="warehouseQty"','id="warehouseCost"','id="warehouseRetail"','id="warehouseList"']) if(!warehouseMarkup.includes(token)) throw new Error("Warehouse page missing: "+token);
-if(!html.includes('data-page="warehouse"')||!html.includes('warehouse:"Ombor"')) throw new Error("Dedicated Warehouse navigation missing");
+for(const token of ['id="barDate"','id="barRevenue"','id="barSoldCount"','id="barProfit"','id="barHistoryRows"','id="barReportsPanel"','id="barWarehousePanel"','id="barTabReports"','id="barTabWarehouse"','id="productRows"','id="warehouseList"','function showBarTab(tab)']) if(!html.includes(token)) throw new Error("Bar must contain reports and nested Warehouse tab: "+token);
+for(const forbidden of ['id="page-warehouse"','data-page="warehouse"','warehouse:"Ombor"']) if(html.includes(forbidden)) throw new Error("Warehouse must not be a separate navigation page: "+forbidden);
+for(const token of ['id="barProductCount"','id="barStockCount"','id="productRows"','id="warehouseSku"','id="warehouseQty"','id="warehouseCost"','id="warehouseRetail"','id="warehouseList"']) if(!barPage.includes(token)) throw new Error("Nested Warehouse controls missing from Bar: "+token);
 const kassaStart=html.indexOf('<section class="page" id="page-cashier">');
 const kassaEnd=html.indexOf('<section class="page"',kassaStart+20);
 const kassaPage=html.slice(kassaStart,kassaEnd);
