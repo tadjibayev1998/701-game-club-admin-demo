@@ -174,4 +174,21 @@ for (const token of ['customerInfoMarkup(s)', 'zoneOf(pcs[s.pc-1].zone).name', '
 }
 if (recentSource.includes('timeStr(s.arrived)')) throw new Error("Dashboard active sessions must not show arrival time");
 
+
+const pcDetailsStart = script.indexOf("function renderSelectedPcPanel()");
+const pcDetailsEnd = script.indexOf("\\nfunction ", pcDetailsStart + 10);
+const pcDetailsSource = script.slice(pcDetailsStart, pcDetailsEnd);
+if (pcDetailsSource.includes("timeStr(s.arrived)") || pcDetailsSource.includes("Kelgan / seans ochilgan")) {
+  throw new Error("PC control panel must not display customer arrival time");
+}
+if (!pcDetailsSource.includes("timeStr(s.started)") || !pcDetailsSource.includes("Seans boshlangan vaqt")) {
+  throw new Error("PC control panel must display only the session start time");
+}
+const recentBlockStart = script.indexOf('document.getElementById("recentSessions").innerHTML=');
+const recentBlock = script.slice(recentBlockStart, recentBlockStart + 2200);
+for (const token of ['PC #', 'customerInfoMarkup(s)', 'timeStr(s.started)', 'sessionCost(s)', 's.services.map', 'Bar jami:']) {
+  if (!recentBlock.includes(token)) throw new Error("Dashboard active session card is missing " + token);
+}
+if (recentBlock.includes('bar-charge-row')) throw new Error("Dashboard bar service details should use compact styling");
+
 console.log("Admin demo validation passed: JavaScript parses; 64 PCs, zone allocation, dual session modes, selected-session Stop, PC power controls, customers, bookings, confirmed multi-product bar cart, product images, hourly finance and manual-IP-only safeguards are present.");
