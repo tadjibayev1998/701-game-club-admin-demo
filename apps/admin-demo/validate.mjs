@@ -151,4 +151,21 @@ if (!script.includes('!s.promoFree')) throw new Error("Free 9+1 PC must not allo
 
 for (const token of ['function customerForSession(s)', 'function customerInfoMarkup(s)',  'customerId=null,customerName="Mehmon"', 'ID: #', 'Asosiy balans:', 'Bonus:', 'bar-charge-total', 'BAR XIZMATLARI JAMI']) { if (!html.includes(token) && !script.includes(token)) throw new Error("Missing customer/bar detail enhancement: " + token); }
 
+
+const sessionsTableStart = html.indexOf('<section class="page" id="page-sessions">');
+const sessionsTableEnd = html.indexOf('<section class="page"', sessionsTableStart + 20);
+const sessionsPage = html.slice(sessionsTableStart, sessionsTableEnd);
+if (sessionsPage.includes('<th>Kelgan vaqti</th>') || sessionsPage.includes('timeStr(s.arrived)')) {
+  throw new Error("Sessions page must not display customer arrival time");
+}
+if (!sessionsPage.includes('<th>Seans ochilgan vaqt</th>') || !sessionsPage.includes('timeStr(s.started)')) {
+  throw new Error("Sessions page must display the session start time");
+}
+const recentStart = script.indexOf('document.getElementById("recentSessions").innerHTML=');
+const recentSource = script.slice(recentStart, recentStart + 2400);
+for (const token of ['customerInfoMarkup(s)', 'zoneOf(pcs[s.pc-1].zone).name', 'timeStr(s.started)', 'sessionCost(s)', 's.services.map']) {
+  if (!recentSource.includes(token)) throw new Error("Dashboard active sessions must show full details: " + token);
+}
+if (recentSource.includes('timeStr(s.arrived)')) throw new Error("Dashboard active sessions must not show arrival time");
+
 console.log("Admin demo validation passed: JavaScript parses; 64 PCs, zone allocation, dual session modes, selected-session Stop, PC power controls, customers, bookings, confirmed multi-product bar cart, product images, hourly finance and manual-IP-only safeguards are present.");
