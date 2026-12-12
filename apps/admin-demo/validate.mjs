@@ -158,8 +158,14 @@ const sessionsPage = html.slice(sessionsTableStart, sessionsTableEnd);
 if (sessionsPage.includes('<th>Kelgan vaqti</th>') || sessionsPage.includes('timeStr(s.arrived)')) {
   throw new Error("Sessions page must not display customer arrival time");
 }
-if (!sessionsPage.includes('<th>Seans ochilgan vaqt</th>') || !sessionsPage.includes('timeStr(s.started)')) {
+const renderSessionsStart = script.indexOf("function renderSessions()");
+const renderSessionsEnd = script.indexOf("\\nfunction ", renderSessionsStart + 10);
+const renderSessionsSource = script.slice(renderSessionsStart, renderSessionsEnd);
+if (!sessionsPage.includes('<th>Seans ochilgan vaqt</th>') || !renderSessionsSource.includes('timeStr(s.started)')) {
   throw new Error("Sessions page must display the session start time");
+}
+if (renderSessionsSource.includes('timeStr(s.arrived)')) {
+  throw new Error("Sessions page must not display customer arrival time");
 }
 const recentStart = script.indexOf('document.getElementById("recentSessions").innerHTML=');
 const recentSource = script.slice(recentStart, recentStart + 2400);
