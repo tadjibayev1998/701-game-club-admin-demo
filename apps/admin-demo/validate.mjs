@@ -197,7 +197,7 @@ const bookingPage = html.slice(bookingPageStart, bookingPageEnd);
 for (const token of ['id="bookingDate"', 'id="bookingType"', 'id="bookingCustomerId"', 'id="bookingGuestName"', 'id="bookingPhone"', 'id="bookingZone"', 'id="bookingPcChoices"', 'id="bookingStart"', 'id="bookingPeople"', 'id="bookingRows"', '20 daqiqa', 'PC’lar band qilinmaydi']) {
   if (!html.includes(token)) throw new Error("Booking reminder form is missing: " + token);
 }
-for (const token of ['function saveBooking()', 'function lookupBookingCustomer()', 'function bookingTypeChanged()', 'function updateBookingPcChoices()', 'function markBookingArrived(id)', 'function startBooked(id)', 'function syncBookingStates()', 'bookingActive=b=>b.status==="confirmed"||b.status==="arrived"', 'status:"confirmed"', 'b.status="missed"', '20*60000', 'selectedPcs[0]', 'pcs:selectedPcs', 'customerType:type', 'phone', 'sessionMode:"pap"']) {
+for (const token of ['function saveBooking()', 'function lookupBookingCustomer()', 'function clearBookingCustomerLookup()', 'function bookingTypeChanged()', 'function updateBookingPcChoices()', 'function markBookingArrived(id)', 'function startBooked(id)', 'function syncBookingStates()', 'bookingActive=b=>b.status==="confirmed"||b.status==="arrived"', 'status:"confirmed"', 'b.status="missed"', '20*60000', 'selectedPcs[0]', 'pcs:selectedPcs', 'customerType:type', 'phone', 'sessionMode:"pap"']) {
   if (!script.includes(token)) throw new Error("Booking reminder workflow invariant missing: " + token);
 }
 if (!html.includes('<th>Sana</th>') || !html.includes('Kelish vaqti') || !html.includes('<th>Holat</th>')) throw new Error("Booking list must show date, arrival time, and status");
