@@ -99,7 +99,7 @@ const powerStart = script.indexOf("function applyPcPower(");
 const powerEnd = script.indexOf("function renderSelectedPcPanel(", powerStart);
 const powerSource = script.slice(powerStart, powerEnd);
 if (html.includes('class="power-state"') || html.includes('class="power-dot"') || !html.includes('.pc.powered-on{border-color:#35d08a') || !html.includes('.pc.powered-off{border-color:#d94b55')) throw new Error("PC power state must be indicated by card color only, without ON/OFF text");
-for (const token of ['p.state="offline"', 'p.state=bookings.some(b=>b.pc===p.num)?"reserved":"free"', 'pcs.forEach(p=>p.selected=false)', 'pcs.forEach(x=>x.selected=false)', 'activePc=null', 'function setSelectedPower(on)', 'function setPcPower(n,on)']) {
+for (const token of ['p.state="offline"', 'p.state=bookingForPc(p.num)?"reserved":"free"', 'pcs.forEach(p=>p.selected=false)', 'pcs.forEach(x=>x.selected=false)', 'activePc=null', 'function setSelectedPower(on)', 'function setPcPower(n,on)']) {
   if (!powerSource.includes(token)) throw new Error("PC power state/selection behavior missing: " + token);
 }
 if (!powerSource.includes("if(!on&&sessions.some(s=>s.pc===p.num))return false") || !powerSource.includes("closeModal();renderAll()")) {
@@ -191,4 +191,17 @@ for (const token of ['PC #', 'customerInfoMarkup(s)', 'timeStr(s.started)', 'ses
 }
 if (recentBlock.includes('bar-charge-row')) throw new Error("Dashboard bar service details should use compact styling");
 
-console.log("Admin demo validation passed: JavaScript parses; 64 PCs, zone allocation, dual session modes, selected-session Stop, PC power controls, customers, bookings, confirmed multi-product bar cart, product images, hourly finance and manual-IP-only safeguards are present.");
+const bookingPageStart = html.indexOf('<section class="page" id="page-bookings">');
+const bookingPageEnd = html.indexOf('<section class="page"', bookingPageStart + 20);
+const bookingPage = html.slice(bookingPageStart, bookingPageEnd);
+for (const token of ['id="bookingDate"', 'id="bookingPc"', 'id="bookingStart"', 'id="bookingEnd"', 'id="bookingPeople"', 'id="bookingRows"', '20 daqiqa', 'Oldindan to‘lov talab qilinmaydi']) {
+  if (!html.includes(token)) throw new Error("Booking form is missing: " + token);
+}
+for (const token of ['bookingActive=b=>b.status==="confirmed"||b.status==="arrived"', 'function saveBooking()', 'function markBookingArrived(id)', 'function startBooked(id)', 'function syncBookingStates()', 'status:"confirmed"', 'b.status="missed"', '20*60000', 'startAt<bookingDateTime(b,b.end)&&endAt>bookingDateTime(b,b.start)', 'bookingForPc(p.num)', 'customerId', 'sessionMode:"pap"']) {
+  if (!script.includes(token)) throw new Error("Booking workflow invariant missing: " + token);
+}
+if (!bookingPage.includes('<th>Sana</th>') || !bookingPage.includes('<th>Vaqt oralig‘i</th>') || !bookingPage.includes('<th>Holat</th>')) throw new Error("Bookings list must show date, time range, and status");
+if (script.includes('function createBookingForPc(') || script.includes('prompt("Bron qilinadigan PC')) throw new Error("Legacy prompt-based booking flow must be removed");
+for (const transition of ['b.status="started"', 'b.status="cancelled"', 'b.status="arrived"']) if (!script.includes(transition)) throw new Error("Booking lifecycle transition missing: "+transition);
+
+console.log("Admin demo validation passed: JavaScript parses; 64 PCs, zone allocation, dual session modes, selected-session Stop, PC power controls, customers, date/time bookings with overlap prevention and 20-minute no-show expiry, Pay After Play conversion, multi-product bar cart, product images, hourly finance and manual-IP-only safeguards are present.");
