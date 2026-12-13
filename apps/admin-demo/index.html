@@ -55,18 +55,18 @@
     </section>
     <section class="auth-card">
       <h2>Tizimga kirish</h2><p class="lead">Login va parolingizni kiriting.</p>
-      <form class="auth-form" id="loginForm" onsubmit="return loginDemo()">
+      <form class="auth-form" id="loginForm" onsubmit="loginDemo();return false">
         <label for="loginUsername">Login<div class="auth-input-wrap"><input class="auth-input" id="loginUsername" name="username" autocomplete="username" placeholder="Login" required></div></label>
         <label for="loginPassword">Parol<div class="auth-input-wrap"><input class="auth-input" id="loginPassword" name="password" type="password" autocomplete="current-password" placeholder="Parol" required><button class="auth-show" type="button" onclick="toggleLoginPassword()" id="showPasswordButton">Ko‘rsatish</button></div></label>
         <div class="auth-error" id="loginError" role="alert" aria-live="polite"></div>
         <button class="btn primary auth-submit" type="submit">Kirish</button>
       </form>
-      <div class="auth-demo-title">DEMO KIRISH MA’LUMOTLARI · SINASH UCHUN TANLANG</div>
+      <div class="auth-demo-title">HIMOYALANGAN SERVERGA ULANISH</div>
       <div class="auth-accounts">
         <button class="auth-account" type="button" onclick="fillDemoCredentials('admin')"><b>Admin</b><span>Login: admin</span><span>Parol: 701Admin!2026</span></button>
         <button class="auth-account" type="button" onclick="fillDemoCredentials('superadmin')"><b>Super Admin</b><span>Login: superadmin</span><span>Parol: 701Super!2026</span></button>
       </div>
-      <div class="auth-warning"><b>Demo xavfsizlik eslatmasi.</b> Bu ochiq, backend’siz prototip. Login va parollar faqat sinov uchun; haqiqiy parol yoki mijoz ma’lumotlarini kiritmang.</div>
+      <div class="auth-warning"><b>Demo xavfsizlik eslatmasi.</b> Login va parollar serverdagi ma’lumotlar bazasida saqlanadi. Parollar Argon2 bilan xeshlanadi. Server manzili config.js faylida belgilanadi.</div>
     </section>
   </div>
 </div>
@@ -145,10 +145,7 @@
 <script>
 
 let currentUser=null,demoAuthInitialized=false,authFailCount=0,authLockedUntil=0;
-const demoAuthUsers=[
- {username:"admin",password:"701Admin!2026",role:"admin",name:"Admin"},
- {username:"superadmin",password:"701Super!2026",role:"superadmin",name:"Super Admin"}
-];
+const demoAuthUsers=[];
 let authActivity=[];
 function fillDemoCredentials(role){const account=demoAuthUsers.find(x=>x.role===role);if(!account)return;document.getElementById("loginUsername").value=account.username;document.getElementById("loginPassword").value=account.password;document.getElementById("loginError").textContent="";document.getElementById("loginPassword").focus()}
 function toggleLoginPassword(){const input=document.getElementById("loginPassword"),button=document.getElementById("showPasswordButton");const visible=input.type==="password";input.type=visible?"text":"password";button.textContent=visible?"Yashirish":"Ko‘rsatish"}
@@ -378,4 +375,4 @@ function renderAll(){saveFinanceData();syncBookingStates();renderStats();renderM
 function expireDayPromoSessions(){let now=timeNow(),expired=sessions.filter(s=>s.sessionMode==="daypromo"&&now>=new Date(new Date(s.started).setHours(18,0,0,0)));if(!expired.length)return;expired.forEach(s=>{let bar=s.services.reduce((a,x)=>a+x.total,0),fee=40000;closed.unshift({pc:s.pc,customer:s.customer,customerId:s.customerId||customerForSession(s)?.id||null,started:s.started,arrived:s.arrived,ended:now.toISOString(),minutes:elapsed(s),fee,bar,total:fee+bar,services:s.services,payment:s.payment,sessionMode:"daypromo"});settleSessionFinance(s,fee,bar,s.payment,now.toISOString(),"PC #"+s.pc+" kunduzgi aksiya");recordFinanceTransactions({at:now.toISOString(),type:"command",desc:"PC "+s.pc+" DAY_PROMO_END demo",amount:0});sessions=sessions.filter(x=>x.pc!==s.pc);let p=pcs[s.pc-1];p.state="free";p.powered=false;p.selected=false;if(activePc===s.pc)activePc=null});renderAll();toast(expired.length+" ta kunduzgi aksiya seansi 18:00 da avtomatik tugatildi")}
 function clock(){document.getElementById("clock").textContent=timeNow().toLocaleString("uz-UZ",{hour:"2-digit",minute:"2-digit",day:"2-digit",month:"short"})}
 document.getElementById("cashierDate").value=dateKey(new Date());document.getElementById("financeDate").value=dateKey(new Date());document.getElementById("financeMonth").value=dateKey(new Date()).slice(0,7);document.getElementById("expenseDate").value=dateKey(new Date());function init(){document.getElementById("barDate").value=dateKey(new Date());renderAll();clock();expireDayPromoSessions();setInterval(()=>{clock();expireDayPromoSessions();syncBookingStates();if(document.getElementById("page-sessions").classList.contains("active"))renderSessions();if(document.getElementById("page-bookings").classList.contains("active"))renderBookings();if(activePc)renderSelectedPcPanel()},30000)}bootDemoAuth();
-</script></body></html>
+</script><script src="./auth-api.js"></script></body></html>
