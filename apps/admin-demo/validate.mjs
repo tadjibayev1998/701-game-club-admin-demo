@@ -422,7 +422,7 @@ for (const token of [
   'id="currentRoleBadge"', 'id="currentUserLabel"', 'onclick="logoutDemo()"',
   'id="page-superadmin"', 'data-role="superadmin"', 'id="authActivityRows"',
   'id="createAdminForm"', 'id="staffAccountRows"', 'onsubmit="loginDemo();return false"',
-  'auth-api.js', 'HIMOYALANGAN SERVERGA ULANISH'
+  'auth-api.js', 'VAQTINCHALIK DEMO LOGINLARI'
 ]) {
   if (!html.includes(token)) throw new Error("Authentication UI missing: " + token);
 }
