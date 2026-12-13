@@ -84,8 +84,11 @@ def me(user: StaffUser = Depends(current_user)):
 
 
 @router.post("/logout")
-def logout(user: StaffUser = Depends(current_user)):
-    # Access tokens are short-lived and stateless; the client must discard the token.
+def logout(request: Request, user: StaffUser = Depends(current_user),
+           db: Session = Depends(get_db)):
+    # Access tokens are short-lived and stateless; the client discards the token.
+    audit(db, user.username, "logout", request)
+    db.commit()
     return {"ok": True, "message": "Token client tomonidan o‘chirildi"}
 
 
