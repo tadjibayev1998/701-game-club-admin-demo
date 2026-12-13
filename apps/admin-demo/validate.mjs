@@ -300,3 +300,11 @@ if(financePage.includes('id="finSourceSession"')||financePage.includes('id="finW
 if(!script.includes('dayPcTx=dayTx.filter(x=>x.type==="session"||x.type==="topup")')||!script.includes('dayBarTx=dayTx.filter(x=>x.type==="bar")')||!script.includes('dayPcCash=methodIn(dayPcTx,"Naqd")')||!script.includes('dayBarCash=methodIn(dayBarTx,"Naqd")')) throw new Error("Separate PC/Bar real receipt calculations missing");
 if(!script.includes('financeExpenses.filter(x=>String(x.date).slice(0,7)===month&&x.status!=="voided")')) throw new Error("Voided expenses must not affect totals");
 if(!script.includes('e.status="voided"')||!script.includes('e.voidReason=reason.trim()')||!script.includes('financeAudit.unshift')) throw new Error("Expense cancellation must be auditable, not deleted");
+
+
+const financeAuditPanel=financePage.includes('id="financeAuditRows"')&&financePage.includes('id="financeAuditCount"');
+if(!financeAuditPanel||!financePage.includes('onclick="exportFinanceBackup()"')) throw new Error("Finance audit journal and JSON backup action must be visible");
+for(const token of ['function recordFinanceTransactions(...rows)','function recordFinanceAudit(action,recordId,amount,title,reason)','function exportFinanceBackup()','financeAudit.slice(0,100)','financeAudit=financeAudit.slice(0,10000)','transactions.push(x)','ZAXIRA_NUSXA_OLINDI']) if(!script.includes(token)) throw new Error("Central financial audit/backup workflow missing: "+token);
+if((script.match(/transactions\\.push\\(/g)||[]).length!==1) throw new Error("All transaction writes must pass through the central audited writer");
+for(const token of ['BAR_MAHSULOTI_SOTILDI','OMBORGA_KIRIM','MAHSULOT_SOZLAMASI','crmEsc(x.title)','crmEsc(x.desc)','crmEsc(x.voidReason)']) if(!script.includes(token)) throw new Error("Bar/inventory audit or finance output escaping missing: "+token);
+if(!script.includes('schemaVersion:1,exportedAt:at,transactions,financeExpenses,financeAudit,financeBudget,barSalesLedger,products,walletTransactions,closedSessions')) throw new Error("Backup must include the finance ledger, expense and audit registers, inventory and wallet transaction history");
