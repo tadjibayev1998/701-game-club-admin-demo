@@ -131,15 +131,31 @@
       </tbody></table></div>
       <p class="role-table-note">Super Admin barcha operatsion bo‘limlarga ham kira oladi. Admin kundalik ishlarni boshqaradi, lekin Super Admin markaziga kira olmaydi.</p>
     </div>
-    <div class="panel"><div class="ptop"><div><h2>Admin hisoblarini boshqarish</h2><p>Yangi Admin hisobini faqat Super Admin yaratadi</p></div></div>
+    <div class="panel"><div class="ptop"><div><h2>Xodimlarni boshqarish</h2><p>Yangi xodim yaratish, rol va bo‘lim ruxsatlarini belgilash</p></div><span class="tag warn">Demo rejimi</span></div>
       <form id="createAdminForm" class="form" onsubmit="createAdminAccount();return false">
-        <div class="field"><label>Login</label><input id="newAdminUsername" required minlength="3" maxlength="64"></div>
-        <div class="field"><label>To‘liq ism</label><input id="newAdminFullName" maxlength="120"></div>
-        <div class="field"><label>Yangi parol (kamida 12 belgi)</label><input id="newAdminPassword" type="password" required minlength="12" maxlength="256"></div>
-        <div class="field" style="align-content:end"><button class="btn primary" type="submit">Admin yaratish</button></div>
+        <div class="field"><label>Ism</label><input id="newAdminFirstName" required maxlength="60" placeholder="Ism"></div>
+        <div class="field"><label>Familiya</label><input id="newAdminLastName" required maxlength="60" placeholder="Familiya"></div>
+        <div class="field"><label>Login</label><input id="newAdminUsername" required minlength="3" maxlength="32" placeholder="login"></div>
+        <div class="field"><label>Parol (kamida 12 belgi)</label><input id="newAdminPassword" type="password" required minlength="12" maxlength="128"></div>
+        <div class="field"><label>Rol</label><select id="newAdminRole"><option value="admin">Admin</option><option value="superadmin">Super Admin</option></select></div>
+        <div class="field" style="align-content:end"><button class="btn primary" type="submit">Yangi xodim yaratish</button></div>
+        <div class="field" style="grid-column:1/-1"><label>Bo‘limlar bo‘yicha ruxsatlar</label>
+          <div class="form" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px">
+            <label><input type="checkbox" name="staffPermission" value="overview" checked> Kompyuterlar</label>
+            <label><input type="checkbox" name="staffPermission" value="customers" checked> Mijozlar</label>
+            <label><input type="checkbox" name="staffPermission" value="cashier" checked> Kassa</label>
+            <label><input type="checkbox" name="staffPermission" value="services" checked> Xizmatlar</label>
+            <label><input type="checkbox" name="staffPermission" value="reports" checked> Hisobotlar</label>
+            <label><input type="checkbox" name="staffPermission" value="settings"> Tizim sozlamalari</label>
+            <label><input type="checkbox" name="staffPermission" value="bookings" checked> Bronlar</label>
+          </div>
+        </div>
       </form>
-      <div class="tablewrap" style="margin-top:14px"><table><thead><tr><th>Login</th><th>Ism</th><th>Rol</th><th>Holat</th></tr></thead><tbody id="staffAccountRows"><tr><td colspan="4" class="muted">Serverdan yuklanmoqda...</td></tr></tbody></table></div>
-      <p class="role-table-note">Parollar qayta ko‘rsatilmaydi. Hisob yaratish server tomonidan tekshiriladi va qayd etiladi.</p>
+      <div class="tablewrap" style="margin-top:14px"><table><thead><tr><th>Xodim</th><th>Login</th><th>Rol</th><th>Holat</th><th>Oxirgi kirish</th><th>Amallar</th></tr></thead><tbody id="staffAccountRows"><tr><td colspan="6" class="muted">Xodimlar yuklanmoqda...</td></tr></tbody></table></div>
+      <p class="role-table-note">Demo xodimlari va o‘zgarishlari hozircha shu sahifa xotirasida saqlanadi. Sahifa yangilanganda yangi xodimlar yo‘qoladi. Haqiqiy backend ulanganidan keyin ma’lumotlar bazasiga ko‘chiriladi.</p>
+    </div>
+    <div class="panel"><div class="ptop"><div><h2>Xodimlar amallari tarixi</h2><p>Akkaunt yaratish, parol almashtirish va bloklash qaydlari</p></div><span id="staffActionCount" class="tag">0 ta qayd</span></div>
+      <div class="tablewrap"><table><thead><tr><th>Vaqt</th><th>Xodim</th><th>Amal</th><th>Bajardi</th></tr></thead><tbody id="staffActionRows"><tr><td colspan="4" class="muted">Hozircha qayd yo‘q.</td></tr></tbody></table></div>
     </div>
   </div>
   <div class="panel"><div class="ptop"><div><h2>Kirish faolligi</h2><p>Ushbu brauzer sessiyasidagi kirishlar</p></div><span id="authActivityCount" class="tag">0 ta qayd</span></div>
@@ -161,7 +177,7 @@ function updateAuthChrome(){document.querySelectorAll('[data-role="superadmin"]'
 function recordAuthActivity(action){if(!currentUser)return;authActivity.unshift({at:new Date().toLocaleString("uz-UZ"),username:currentUser.username,role:currentUser.role,action});authActivity=authActivity.slice(0,30)}
 function renderAuthActivity(){const rows=document.getElementById("authActivityRows");if(!rows)return;rows.innerHTML=authActivity.length?authActivity.map(x=>'<tr><td>'+x.at+'</td><td><b>'+x.username+'</b></td><td>'+(x.role==="superadmin"?"Super Admin":"Admin")+'</td><td>'+x.action+'</td></tr>').join(""):'<tr><td colspan="4" class="muted">Hozircha kirish qaydi yo‘q.</td></tr>';const count=document.getElementById("authActivityCount");if(count)count.textContent=authActivity.length+" ta qayd"}
 function renderSuperAdmin(){if(!currentUser||currentUser.role!=="superadmin")return;document.getElementById("superPcCount").textContent=pcs.length;document.getElementById("superSessionCount").textContent=sessions.length;document.getElementById("superCustomerCount").textContent=customers.length;document.getElementById("superLoginCount").textContent=authActivity.length;renderAuthActivity()}
-function loginDemo(){const username=document.getElementById("loginUsername").value.trim().toLowerCase(),password=document.getElementById("loginPassword").value,error=document.getElementById("loginError"),now=Date.now();if(now<authLockedUntil){error.textContent="Ko‘p marta noto‘g‘ri urinish. Birozdan keyin qayta urinib ko‘ring.";return false}const account=demoAuthUsers.find(x=>x.username===username&&x.password===password);if(!account){authFailCount++;if(authFailCount>=5){authLockedUntil=now+30000;authFailCount=0}error.textContent="Login yoki parol noto‘g‘ri.";return false}authFailCount=0;authLockedUntil=0;currentUser={username:account.username,role:account.role,name:account.name};try{sessionStorage.setItem("701_demo_auth_session",JSON.stringify({username:account.username,role:account.role}))}catch(e){}recordAuthActivity("Tizimga kirdi");document.getElementById("loginScreen").hidden=true;document.getElementById("appShell").hidden=false;error.textContent="";updateAuthChrome();if(!demoAuthInitialized){init();demoAuthInitialized=true}else{renderAll();clock()}openPage(account.role==="superadmin"?"superadmin":"overview");return false}
+function loginDemo(){const username=document.getElementById("loginUsername").value.trim().toLowerCase(),password=document.getElementById("loginPassword").value,error=document.getElementById("loginError"),now=Date.now();if(now<authLockedUntil){error.textContent="Ko‘p marta noto‘g‘ri urinish. Birozdan keyin qayta urinib ko‘ring.";return false}const account=window.findDemoStaff?window.findDemoStaff(username,password):demoAuthUsers.find(x=>x.username===username&&x.password===password);if(!account){authFailCount++;if(authFailCount>=5){authLockedUntil=now+30000;authFailCount=0}error.textContent="Login yoki parol noto‘g‘ri.";return false}authFailCount=0;authLockedUntil=0;currentUser={username:account.username,role:account.role,name:account.name};try{sessionStorage.setItem("701_demo_auth_session",JSON.stringify({username:account.username,role:account.role}))}catch(e){}recordAuthActivity("Tizimga kirdi");document.getElementById("loginScreen").hidden=true;document.getElementById("appShell").hidden=false;error.textContent="";updateAuthChrome();if(!demoAuthInitialized){init();demoAuthInitialized=true}else{renderAll();clock()}openPage(account.role==="superadmin"?"superadmin":"overview");return false}
 function logoutDemo(){if(currentUser)recordAuthActivity("Tizimdan chiqdi");try{sessionStorage.removeItem("701_demo_auth_session")}catch(e){}currentUser=null;document.getElementById("appShell").hidden=true;document.getElementById("loginScreen").hidden=false;document.getElementById("loginPassword").value="";document.getElementById("loginError").textContent="";document.getElementById("currentRoleBadge").textContent="Kirish kutilmoqda";document.getElementById("currentUserLabel").textContent="";document.getElementById("loginUsername").focus()}
 function bootDemoAuth(){let saved=null;try{saved=JSON.parse(sessionStorage.getItem("701_demo_auth_session")||"null")}catch(e){}const account=saved&&demoAuthUsers.find(x=>x.username===saved.username&&x.role===saved.role);if(!account){document.getElementById("loginScreen").hidden=false;document.getElementById("appShell").hidden=true;return}currentUser={username:account.username,role:account.role,name:account.name};document.getElementById("loginScreen").hidden=true;document.getElementById("appShell").hidden=false;updateAuthChrome();if(!demoAuthInitialized){init();demoAuthInitialized=true}else renderAll();openPage(account.role==="superadmin"?"superadmin":"overview")}
 
