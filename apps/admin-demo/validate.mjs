@@ -412,3 +412,56 @@ const settleWriter=script.slice(script.indexOf("function settleSessionFinance"),
 if(!settleWriter.includes("refreshFinanceViews()")) throw new Error("Session close must immediately refresh Kassa + Moliya after Bar settlement");
 if(!script.includes("function refreshFinanceViews(){let today=dateKey(new Date())")) throw new Error("Finance refresh must move daily views to the current transaction day before rendering");
 if(!script.includes("function reloadFinanceDataFromStorage()")||!script.includes("window.addEventListener(\"storage\"")||!script.includes("701_demo_transactions")||!script.includes("refreshFinanceViews()}")) throw new Error("Kassa/Moliya must reload and refresh when transactions are written from another browser tab");
+
+
+// Admin and Super Admin demo authentication and role separation.
+const authChecks = [
+  'id="loginScreen"', 'id="loginForm"', 'id="loginUsername"', 'id="loginPassword"',
+  'Login: admin', 'Parol: 701Admin!2026', 'Login: superadmin', 'Parol: 701Super!2026',
+  'id="currentRoleBadge"', 'id="currentUserLabel"', 'onclick="logoutDemo()"',
+  'id="page-superadmin"', 'data-role="superadmin"', 'id="authActivityRows"',
+  'function loginDemo()', 'function logoutDemo()', 'function bootDemoAuth()',
+  'sessionStorage.setItem("701_demo_auth_session"', 'sessionStorage.removeItem("701_demo_auth_session"',
+  'Ochiq, backend’siz prototip'
+];
+for (const token of authChecks) {
+  if (!html.includes(token) && !script.includes(token)) {
+    throw new Error("Admin/Super Admin authentication UI or logic missing: " + token);
+  }
+}
+const loginFn = script.slice(script.indexOf("function loginDemo()"), script.indexOf("function logoutDemo()"));
+for (const token of ['demoAuthUsers.find(x=>x.username===username&&x.password===password)',
+  'account.role', 'sessionStorage.setItem("701_demo_auth_session"',
+  'openPage(account.role==="superadmin"?"superadmin":"overview")']) {
+  if (!loginFn.includes(token)) throw new Error("Demo login/role routing missing: " + token);
+}
+const logoutFn = script.slice(script.indexOf("function logoutDemo()"), script.indexOf("function bootDemoAuth()"));
+for (const token of ['sessionStorage.removeItem("701_demo_auth_session")',
+  'document.getElementById("appShell").hidden=true',
+  'document.getElementById("loginScreen").hidden=false']) {
+  if (!logoutFn.includes(token)) throw new Error("Demo logout/session cleanup missing: " + token);
+}
+const guardEnd = script.indexOf('document.querySelectorAll(".nav button")', script.indexOf("function openPage("));
+const pageGuard = script.slice(script.indexOf("function openPage("), guardEnd);
+for (const token of ['if(!currentUser)', 'n==="superadmin"&&currentUser.role!=="superadmin"',
+  'renderSuperAdmin()']) {
+  if (!pageGuard.includes(token)) throw new Error("Role-based page access guard missing: " + token);
+}
+if (!script.includes('function updateAuthChrome()') ||
+    !script.includes('el.hidden=currentUser?.role!=="superadmin"') ||
+    !script.includes('function renderSuperAdmin()') ||
+    !script.includes('function renderAuthActivity()')) {
+  throw new Error("Role-based navigation or Super Admin dashboard rendering is incomplete");
+}
+if (!script.includes('function bootDemoAuth()') || !script.trimEnd().endsWith('bootDemoAuth();')) {
+  throw new Error("The app must wait for demo authentication before initializing the management panel");
+}
+if (script.includes('}init();')) {
+  throw new Error("The management dashboard must not initialize before login");
+}
+if (!html.includes('id="page-superadmin"') ||
+    !html.includes('Rollar va kirish huquqlari') ||
+    !html.includes('Kirish faolligi') ||
+    !html.includes('id="authActivityRows"')) {
+  throw new Error("Super Admin center must show role separation and access activity");
+}
