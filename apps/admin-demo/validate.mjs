@@ -441,7 +441,7 @@ for (const token of ['sessionStorage.removeItem("701_demo_auth_session")',
   'document.getElementById("loginScreen").hidden=false']) {
   if (!logoutFn.includes(token)) throw new Error("Demo logout/session cleanup missing: " + token);
 }
-const guardEnd = script.indexOf('document.querySelectorAll(".nav button")', script.indexOf("function openPage("));
+const guardEnd = script.indexOf('\ndocument.querySelectorAll(".nav button")', script.indexOf("function openPage("));
 const pageGuard = script.slice(script.indexOf("function openPage("), guardEnd);
 for (const token of ['if(!currentUser)', 'n==="superadmin"&&currentUser.role!=="superadmin"',
   'renderSuperAdmin()']) {
