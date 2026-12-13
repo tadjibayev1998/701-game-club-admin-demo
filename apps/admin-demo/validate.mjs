@@ -321,3 +321,9 @@ for(const token of ['settleSessionFinance(s,fee,bar,pay','settleSessionFinance(x
 if(!script.includes('bonusAmount:bonus,payment:method,customerId:c.id')) throw new Error("Customer top-ups must include bonus value in the finance ledger");
 if(!financePage.includes('id="financeIncomeRows"')||!html.includes('<th>Bonus</th>')||!script.includes('x.payment==="Kutilmoqda"?')) throw new Error("Finance ledger must show bonus and pending Bar settlement");
 if(!script.includes('x.payment!=="Kutilmoqda"')) throw new Error("Pending Bar sales must not be counted as collected cash in the daily finance receipt");
+
+const financeWriter=script.slice(script.indexOf("function recordFinanceTransactions"),script.indexOf("function settleSessionFinance"));
+if(!financeWriter.includes("saveFinanceData();refreshFinanceViews()")) throw new Error("Every new finance transaction must immediately persist and refresh Kassa + Moliya");
+const settleWriter=script.slice(script.indexOf("function settleSessionFinance"),script.indexOf("function recordFinanceAudit"));
+if(!settleWriter.includes("refreshFinanceViews()")) throw new Error("Session close must immediately refresh Kassa + Moliya after Bar settlement");
+if(!script.includes("function refreshFinanceViews(){renderCashier();renderFinance()}")) throw new Error("Immediate Kassa/Moliya refresh handler missing");
