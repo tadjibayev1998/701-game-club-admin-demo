@@ -426,10 +426,11 @@ for (const token of [
 ]) {
   if (!html.includes(token)) throw new Error("Authentication UI missing: " + token);
 }
-for (const secret of ['701Admin!2026', '701Super!2026', 'Login: admin', 'Parol: 701Admin!2026']) {
-  if (html.includes(secret) || script.includes(secret) || authClient.includes(secret)) {
-    throw new Error("Public demo credentials must not be embedded in browser code");
-  }
+for (const token of ['window.DEMO_AUTH_MODE=true','username:"yusuf",password:"0701demo",role:"admin"','username:"caesar",password:"12701demo",role:"superadmin"','VAQTINCHALIK DEMO LOGINLARI','Faqat test uchun']) {
+  if (!html.includes(token)) throw new Error("Temporary demo login setup missing: " + token);
+}
+if (!authClient.includes('if (window.DEMO_AUTH_MODE)') || !authClient.includes('window.createAdminAccount')) {
+  throw new Error("API client must defer to the temporary browser-only demo login mode");
 }
 for (const token of [
   '/api/auth/login', '/api/auth/logout', '/api/auth/users', '/api/auth/users/admin',
@@ -456,4 +457,4 @@ for (const token of [
 for (const token of ['PasswordHash.recommended()', 'jwt.encode', 'jwt.decode', 'timedelta(minutes=settings.access_token_minutes)']) {
   if (!securitySource.includes(token)) throw new Error("Secure password/JWT implementation missing: " + token);
 }
-console.log("Admin demo validation passed: UI source and API client parse; browser contains no seeded passwords; backend auth, role checks and staff management sources are present.");
+console.log("Admin demo validation passed: temporary Admin/Super Admin demo logins, role separation, local staff-account test mode, API auth client, backend role checks and password/JWT sources are present.");
