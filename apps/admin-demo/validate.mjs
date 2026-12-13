@@ -280,6 +280,11 @@ if(!script.includes('x.bonusKind==="9+1"?"9+1 bonus mijoz"')) throw new Error("F
 if(!script.includes('monthPromoBonuses=monthTx.filter(x=>x.bonusKind==="9+1"&&Number(x.bonusAmount)>0)') || !script.includes('monthWallet.length+monthPromoBonuses.length')) throw new Error("Monthly bonus totals and count must include 9+1 promotional sessions");
 if(!html.includes('Tanlangan oyda berilgan bonus (balans + 9+1)')) throw new Error("Finance bonus summary must disclose that it includes 9+1 promotional value");
 
+
+if(!script.includes('allTimeBonusGranted=walletTransactions.filter(x=>Number(x.bonusDelta)>0).reduce((a,x)=>a+(Number(x.bonusDelta)||0),0)+transactions.filter(x=>x.bonusKind==="9+1"&&Number(x.bonusAmount)>0).reduce((a,x)=>a+(Number(x.bonusAmount)||0),0)')) throw new Error("Lifetime total bonus must include all wallet bonuses and 9+1 promo bonuses");
+if(!script.includes('document.getElementById("finBonusAllTime").textContent=fmt(allTimeBonusGranted)')) throw new Error("Lifetime total bonus must render in Finance");
+if(!html.includes('Jami berilgan bonus (barcha vaqt)') || !html.includes('id="finBonusAllTime"')) throw new Error("Finance must display lifetime total bonuses separately from selected-month bonuses");
+
 console.log("Admin demo validation passed: JavaScript parses; 64 PCs, zone allocation, dual session modes, selected-session Stop, PC power controls, customer/guest reminder bookings, login autocomplete search and selection, required phone, zone-first multi-PC selection with PC-derived count, no PC locking or end time, 20-minute no-show expiry, Pay After Play conversion, multi-product bar cart, product images, hourly finance and manual-IP-only safeguards are present.");
 
 
