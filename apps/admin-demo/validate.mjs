@@ -285,10 +285,11 @@ if (!script.includes('if(!c||c.status==="blocked")')) throw new Error("Blocked c
 const settingsPageStart=html.indexOf('<section class="page" id="page-settings">');
 const settingsPageEnd=html.indexOf('</section>',settingsPageStart);
 const settingsPage=html.slice(settingsPageStart,settingsPageEnd);
-for(const token of ['id="newBonusAmount"','id="newBonusRegularTotal"','id="newBonusVipTotal"','onclick="addBonusTier()"','id="bonusRows"','O‘chirish']) if(!settingsPage.includes(token)) throw new Error("Editable bonus-package controls missing: "+token);
+for(const token of ['id="newBonusAmount"','id="newBonusRegularTotal"','id="newBonusVipTotal"','onclick="addBonusTier()"' ,'id="bonusRows"']) if(!settingsPage.includes(token)) throw new Error("Editable bonus-package controls missing: "+token);
 for(const token of ['function loadSavedTariffs()','function loadSavedBonusSettings()','localStorage.getItem("701_demo_tariffs")','localStorage.getItem("701_demo_bonus_settings")','localStorage.setItem("701_demo_tariffs"','localStorage.setItem("701_demo_bonus_settings"','function addBonusTier()','function deleteBonusTier(amount)','function collectBonusEditor()','function customerTopupOptions(c)']) if(!script.includes(token)) throw new Error("Persistent tariff/bonus package logic missing: "+token);
 if(!script.includes('const loadedBonusSettings=loadSavedBonusSettings()') || !script.includes('tariffs=loadSavedTariffs()')) throw new Error("Saved tariff and bonus packages must load when the demo opens");
 if(!script.includes('<select id="profileTopAmount">\'+customerTopupOptions(c)+\'</select>')) throw new Error("Customer top-up options must be generated from the current saved bonus packages");
+if(!script.includes(">O‘chirish</button>") || !script.includes("onclick=\\"deleteBonusTier(\\"")) throw new Error("Bonus rows must provide a delete action");
 const saveTariffFn=script.slice(script.indexOf("function saveTariffs()"),script.indexOf("function collectBonusEditor()"));
 if(!saveTariffFn.includes('localStorage.setItem("701_demo_tariffs"') || !saveTariffFn.includes('tariffs=next')) throw new Error("Tariff edits must persist after save");
 const bonusFn=script.slice(script.indexOf("function saveBonuses()"),script.indexOf("function syncBookingStates()"));
