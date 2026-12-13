@@ -293,7 +293,8 @@ if(!script.includes(">O‘chirish</button>") || !script.includes('onclick="delet
 const saveTariffFn=script.slice(script.indexOf("function saveTariffs()"),script.indexOf("function collectBonusEditor()"));
 if(!saveTariffFn.includes('localStorage.setItem("701_demo_tariffs"') || !saveTariffFn.includes('tariffs=next')) throw new Error("Tariff edits must persist after save");
 const bonusFn=script.slice(script.indexOf("function saveBonuses()"),script.indexOf("function syncBookingStates()"));
-for(const token of ['persistBonusSettings(config)','bonuses=config.regular','vipBonuses=config.vip','function addBonusTier()','function deleteBonusTier(amount)']) if(!bonusFn.includes(token)) throw new Error("Bonus package add/edit/delete persistence missing: "+token);
+if(!script.includes('function persistBonusSettings(config){localStorage.setItem("701_demo_bonus_settings",JSON.stringify(config));bonuses=config.regular;vipBonuses=config.vip}')) throw new Error("Bonus settings must persist both regular and VIP maps");
+for(const token of ['persistBonusSettings(config)','function addBonusTier()','function deleteBonusTier(amount)']) if(!bonusFn.includes(token)) throw new Error("Bonus package add/edit/delete persistence missing: "+token);
 if(!script.includes('rate:moneyRate(p.zone)')) throw new Error("New sessions must snapshot the active zone tariff so existing sessions retain their original rate");
 if(!script.includes('bonusAmount:bonus,payment:method,customerId:c.id') || !script.includes('bonusDelta:bonus')) throw new Error("Each top-up must preserve the actual bonus value in its historical transaction snapshot");
 
