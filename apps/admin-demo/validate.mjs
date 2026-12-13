@@ -58,6 +58,14 @@ if (!script.includes('if(n==="network")renderIp()')) throw new Error("Opening th
 if (!html.includes('<th>MAC manzil</th>') || !html.includes('64 / 64 kiritilgan') || !html.includes('192.168.88.101|08-BF-B8-3A-71-F0')) {
   throw new Error("IP/MAC page must render all imported client-PC network information");
 }
+
+const networkHtmlStart = html.indexOf('<section class="page" id="page-network">');
+const networkHtmlEnd = html.indexOf('</section>', networkHtmlStart);
+const networkHtml = html.slice(networkHtmlStart, networkHtmlEnd);
+const staticRows = (networkHtml.match(/<tr><td><b>PC #/g) || []).length;
+if (staticRows !== 64 || !networkHtml.includes('<tbody id="ipRows">')) {
+  throw new Error("IP/MAC page must contain 64 visible initial rows before JavaScript rendering");
+}
 const networkDefaults = script.slice(script.indexOf("const pcNetworkDefaults=["), script.indexOf("const savedPcNetwork="));
 const networkRecords = [...networkDefaults.matchAll(/"192\.168\.88\.[0-9]+\|[0-9A-F]{2}(?:-[0-9A-F]{2}){5}"/g)];
 if (networkRecords.length !== 64) throw new Error("Exactly 64 IP/MAC records must be preloaded");
