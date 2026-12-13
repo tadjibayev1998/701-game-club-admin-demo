@@ -61,9 +61,12 @@
         <div class="auth-error" id="loginError" role="alert" aria-live="polite"></div>
         <button class="btn primary auth-submit" type="submit">Kirish</button>
       </form>
-      <div class="auth-demo-title">HIMOYALANGAN SERVERGA ULANISH</div>
-      
-      <div class="auth-warning"><b>Demo xavfsizlik eslatmasi.</b> Login va parollar serverdagi ma’lumotlar bazasida saqlanadi. Parollar Argon2 bilan xeshlanadi. Server manzili config.js faylida belgilanadi.</div>
+      <div class="auth-demo-title">VAQTINCHALIK DEMO LOGINLARI</div>
+      <div class="auth-accounts">
+        <button class="auth-account" type="button" onclick="fillDemoCredentials('admin')"><b>ADMIN</b><span>Login: <strong>yusuf</strong><br>Parol: <strong>0701demo</strong><br>Panelni tekshirish</span></button>
+        <button class="auth-account" type="button" onclick="fillDemoCredentials('superadmin')"><b>SUPER ADMIN</b><span>Login: <strong>caesar</strong><br>Parol: <strong>12701demo</strong><br>Boshqaruv markazini tekshirish</span></button>
+      </div>
+      <div class="auth-warning"><b>Faqat test uchun.</b> Bu loginlar brauzer ichidagi vaqtinchalik demo rejimida ishlaydi. Haqiqiy autentifikatsiya emas; maxfiy yoki haqiqiy mijoz ma’lumotlarini kiritmang.</div>
     </section>
   </div>
 </div>
@@ -145,9 +148,12 @@
 </section>
 </div></main></div><div id="modalRoot"></div><div id="toastRoot"></div>
 <script>
-
+window.DEMO_AUTH_MODE=true;
 let currentUser=null,demoAuthInitialized=false,authFailCount=0,authLockedUntil=0;
-const demoAuthUsers=[];
+const demoAuthUsers=[
+  {username:"yusuf",password:"0701demo",role:"admin",name:"Yusuf — Admin"},
+  {username:"caesar",password:"12701demo",role:"superadmin",name:"Caesar — Super Admin"}
+];
 let authActivity=[];
 function fillDemoCredentials(role){const account=demoAuthUsers.find(x=>x.role===role);if(!account)return;document.getElementById("loginUsername").value=account.username;document.getElementById("loginPassword").value=account.password;document.getElementById("loginError").textContent="";document.getElementById("loginPassword").focus()}
 function toggleLoginPassword(){const input=document.getElementById("loginPassword"),button=document.getElementById("showPasswordButton");const visible=input.type==="password";input.type=visible?"text":"password";button.textContent=visible?"Yashirish":"Ko‘rsatish"}
