@@ -42,6 +42,20 @@ if (html.includes('data-page="pcs"') || html.includes('id="page-pcs"')) {
 if (!html.includes('id="overviewMap"') || !html.includes('id="selectedPcPanel"')) {
   throw new Error("Dashboard must contain the PC map and selected-PC control panel");
 }
+
+const remoteControlsPos = html.indexOf('class="actions remote-controls"');
+const startButtonPos = html.indexOf('onclick="openStartDialog()">Start</button>');
+const stopButtonPos = html.indexOf('onclick="stopSelectedSessions()">Stop</button>');
+if (remoteControlsPos < 0 || startButtonPos < 0 || stopButtonPos < 0 || !(remoteControlsPos < startButtonPos && remoteControlsPos < stopButtonPos)) {
+  throw new Error("Remote screen/control buttons must be in a separate row above Start and Stop");
+}
+if (!html.includes("openRemoteSupport('view')") || !html.includes("openRemoteSupport('control')")) {
+  throw new Error("Dashboard must expose both screen viewing and remote control actions");
+}
+const remoteFn = script.slice(script.indexOf("function openRemoteSupport("), script.indexOf("function renderSelectedPcPanel("));
+for (const token of ["selected.length!==1", "x=>x.selected", "701 Client Agent", "DEMO"]) {
+  if (!remoteFn.includes(token)) throw new Error("Remote support demo safeguard/selection check missing: " + token);
+}
 const zonePos = html.indexOf('id="zoneSummary"');
 const selectedPos = html.indexOf('id="selectedPcPanel"');
 const computerStatusPos = html.indexOf('<h2>Kompyuterlar holati</h2>');
