@@ -42,7 +42,7 @@
       document.querySelectorAll('[data-role="superadmin"]').forEach(
         el => el.hidden = apiUser.role !== "superadmin"
       );
-      if (typeof init === "function" && !window.authDemoInitialized) {
+      if (typeof init === "function" && !demoAuthInitialized) {
         init();
         demoAuthInitialized = true;
       } else if (typeof renderAll === "function") {
@@ -103,6 +103,9 @@
 
   window.renderSuperAdmin = async function () {
     if (apiUser?.role !== "superadmin") return;
+    document.getElementById("superPcCount").textContent = pcs.length;
+    document.getElementById("superSessionCount").textContent = sessions.length;
+    document.getElementById("superCustomerCount").textContent = customers.length;
     await Promise.all([window.renderStaffAccounts(), window.renderAuthActivity()]);
   };
 
