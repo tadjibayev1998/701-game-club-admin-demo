@@ -422,7 +422,7 @@ const authChecks = [
   'id="page-superadmin"', 'data-role="superadmin"', 'id="authActivityRows"',
   'function loginDemo()', 'function logoutDemo()', 'function bootDemoAuth()',
   'sessionStorage.setItem("701_demo_auth_session"', 'sessionStorage.removeItem("701_demo_auth_session"',
-  'Ochiq, backend’siz prototip'
+  'Bu ochiq, backend’siz prototip'
 ];
 for (const token of authChecks) {
   if (!html.includes(token) && !script.includes(token)) {
