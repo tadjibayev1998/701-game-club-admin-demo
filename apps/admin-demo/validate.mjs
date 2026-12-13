@@ -46,6 +46,16 @@ if (!html.includes('id="overviewMap"') || !html.includes('id="selectedPcPanel"')
 if (!html.includes('id="editMacValue"') || !script.includes('function validMac(mac)') || !script.includes('mac:saved.mac??def[1]') || !script.includes('localStorage.setItem("701_demo_pc_network"')) {
   throw new Error("PC network details must include editable MAC addresses and persist changes locally");
 }
+
+if (!script.includes('savedIp=typeof saved.ip==="string"?saved.ip.trim():""') || !script.includes('(savedMac||def[1]).toUpperCase().replace(/:/g,"-")')) {
+  throw new Error("Blank legacy browser values must fall back to the 64 built-in IP/MAC defaults");
+}
+const renderIpSource = script.slice(script.indexOf("function renderIp("), script.indexOf("function editIp("));
+for (const token of ["if(!p.ip||!String(p.ip).trim())p.ip=def[0]", "if(!p.mac||!String(p.mac).trim())p.mac=def[1]", "savePcNetwork()", "rows.innerHTML=pcs.map"]) {
+  if (!renderIpSource.includes(token)) throw new Error("IP/MAC table must repair blank values and render all PC rows: " + token);
+}
+const openPageSource = script.slice(script.indexOf("function openPage("), script.indexOf("document.querySelectorAll(\".nav button\")"));
+if (!openPageSource.includes('if(n==="network")renderIp()')) throw new Error("Opening the IP/MAC page must explicitly refresh its table");
 if (!html.includes('<th>MAC manzil</th>') || !html.includes('64 / 64 kiritilgan') || !html.includes('192.168.88.101|08-BF-B8-3A-71-F0')) {
   throw new Error("IP/MAC page must render all imported client-PC network information");
 }
