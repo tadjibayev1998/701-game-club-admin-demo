@@ -300,3 +300,8 @@ if(!script.includes('x.type==="session"||x.type==="bar"')||!script.includes('pro
 const financeBonusTokens=['id="finSessionRevenue"','id="finBarRevenue"','id="finBarProfit"','id="finTopupCash"','id="finBonusGranted"','id="finBonusOutstanding"','id="finWalletCredited"','id="finBonusCount"','id="finTopupCashMethod"','id="finTopupCardMethod"'];
 for(const token of financeBonusTokens) if(!financePage.includes(token)) throw new Error("Missing finance breakdown field: "+token);
 for(const token of ['bonusGranted=monthWallet.reduce','bonusOutstanding=customers.reduce','barProfit=barRev-cogs','profit=sessionRev+barProfit-operatingExpenses','finTopupCardMethod']) if(!script.includes(token)) throw new Error("Missing separate finance calculation: "+token);
+const dailyFinanceTokens=['id="finDayPcSales"','id="finDayPcTopups"','id="finDayPcCash"','id="finDayPcCard"','id="finDayPcOther"','id="finDayPcTotal"','id="finDayBarSales"','id="finDayBarCash"','id="finDayBarCard"','id="finDayBarOther"','id="finDayBarTotal"'];
+for(const token of dailyFinanceTokens) if(!financePage.includes(token)) throw new Error("Daily PC/Bar cash breakdown missing: "+token);
+for(const token of ['daySessionSales=daySum("session")','dayBarSales=daySum("bar")','dayPcTx=dayTx.filter(x=>x.type==="session"||x.type==="topup")','dayBarTx=dayTx.filter(x=>x.type==="bar")','dayPcCash=methodIn(dayPcTx,"Naqd")','dayBarCash=methodIn(dayBarTx,"Naqd")','dayPcCard=methodIn(dayPcTx,"Karta")','dayBarCard=methodIn(dayBarTx,"Karta")','dayTopups=dayTopupTx.reduce']) if(!script.includes(token)) throw new Error("Daily PC/Bar receipt calculation missing: "+token);
+if(financePage.includes("<th>Jami daromad</th>")) throw new Error("Hourly sales must not combine PC sessions and Bar sales");
+
