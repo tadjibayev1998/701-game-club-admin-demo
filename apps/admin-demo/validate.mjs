@@ -326,4 +326,5 @@ const financeWriter=script.slice(script.indexOf("function recordFinanceTransacti
 if(!financeWriter.includes("saveFinanceData();refreshFinanceViews()")) throw new Error("Every new finance transaction must immediately persist and refresh Kassa + Moliya");
 const settleWriter=script.slice(script.indexOf("function settleSessionFinance"),script.indexOf("function recordFinanceAudit"));
 if(!settleWriter.includes("refreshFinanceViews()")) throw new Error("Session close must immediately refresh Kassa + Moliya after Bar settlement");
-if(!script.includes("function refreshFinanceViews(){renderCashier();renderFinance()}")) throw new Error("Immediate Kassa/Moliya refresh handler missing");
+if(!script.includes("function refreshFinanceViews(){let today=dateKey(new Date())")) throw new Error("Finance refresh must move daily views to the current transaction day before rendering");
+if(!script.includes("function reloadFinanceDataFromStorage()")||!script.includes("window.addEventListener(\"storage\"")||!script.includes("701_demo_transactions")||!script.includes("refreshFinanceViews()}")) throw new Error("Kassa/Moliya must reload and refresh when transactions are written from another browser tab");
