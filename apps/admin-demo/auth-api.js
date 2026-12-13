@@ -32,7 +32,7 @@
       });
       apiToken = result.access_token;
       apiUser = result.user;
-      window.currentUser = apiUser;
+      currentUser = apiUser;
       document.getElementById("loginPassword").value = "";
       document.getElementById("loginScreen").hidden = true;
       document.getElementById("appShell").hidden = false;
@@ -44,7 +44,7 @@
       );
       if (typeof init === "function" && !window.authDemoInitialized) {
         init();
-        window.authDemoInitialized = true;
+        demoAuthInitialized = true;
       } else if (typeof renderAll === "function") {
         renderAll();
       }
@@ -64,7 +64,7 @@
     try { if (apiToken) await request("/api/auth/logout", {method:"POST"}); } catch (_) {}
     apiToken = null;
     apiUser = null;
-    window.currentUser = null;
+    currentUser = null;
     document.getElementById("appShell").hidden = true;
     document.getElementById("loginScreen").hidden = false;
     document.getElementById("loginPassword").value = "";
