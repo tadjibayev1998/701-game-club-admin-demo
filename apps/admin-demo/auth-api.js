@@ -1,4 +1,41 @@
 (function () {
+  if (window.DEMO_AUTH_MODE) {
+    const staff = [
+      {username:"yusuf",full_name:"Yusuf — Admin",role:"admin",is_active:true},
+      {username:"caesar",full_name:"Caesar — Super Admin",role:"superadmin",is_active:true}
+    ];
+    const esc = value => String(value == null ? "" : value).replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;").replaceAll("'","&#39;");
+    window.renderStaffAccounts = function () {
+      const body = document.getElementById("staffAccountRows");
+      if (!body) return;
+      body.innerHTML = staff.map(user => "<tr><td><b>"+esc(user.username)+"</b></td><td>"+esc(user.full_name)+"</td><td>"+esc(user.role)+"</td><td>"+(user.is_active?"Faol":"Nofaol")+"</td></tr>").join("");
+    };
+    window.createAdminAccount = function () {
+      if (currentUser?.role !== "superadmin") return;
+      const username = document.getElementById("newAdminUsername").value.trim().toLowerCase();
+      const fullName = document.getElementById("newAdminFullName").value.trim();
+      const password = document.getElementById("newAdminPassword").value;
+      if (!/^[a-z0-9._-]{3,32}$/.test(username) || !fullName || password.length < 12) {
+        if (typeof toast === "function") toast("Login, ism yoki parol talablarga mos emas. Parol kamida 12 belgi bo‘lsin.");
+        return;
+      }
+      if (staff.some(user => user.username === username)) {
+        if (typeof toast === "function") toast("Bu login allaqachon mavjud.");
+        return;
+      }
+      staff.push({username,full_name:fullName,role:"admin",is_active:true});
+      document.getElementById("createAdminForm").reset();
+      window.renderStaffAccounts();
+      if (typeof toast === "function") toast("Demo Admin hisobi yaratildi (faqat shu sahifa xotirasida).");
+    };
+    const originalRenderSuperAdmin = window.renderSuperAdmin;
+    window.renderSuperAdmin = function () {
+      if (typeof originalRenderSuperAdmin === "function") originalRenderSuperAdmin();
+      window.renderStaffAccounts();
+    };
+    return;
+  }
+
   let apiToken = null;
   let apiUser = null;
   let base = window.API_BASE_URL || "http://127.0.0.1:8000";
