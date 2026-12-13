@@ -13,7 +13,7 @@
       const user=staff.find(x=>x.username===username&&x.password===password&&x.is_active);
       if(!user)return null;
       user.last_login=stamp(); logAction(user,"Tizimga kirdi");
-      return {username:user.username,role:user.role,name:user.first_name+" "+user.last_name};
+      return {username:user.username,role:user.role,name:user.first_name+" "+user.last_name,permissions:user.permissions.slice()};
     };
     window.renderStaffAccounts = function () {
       const body=document.getElementById("staffAccountRows"); if(!body)return;
