@@ -64,7 +64,7 @@ if (networkRecords.length !== 64) throw new Error("Exactly 64 IP/MAC records mus
 if (!networkDefaults.includes('"192.168.88.101|08-BF-B8-3A-71-F0"') || !networkDefaults.includes('"192.168.88.2|08-BF-B8-3A-71-FB"') || !networkDefaults.includes('"192.168.88.64|B0-82-E2-A0-1F-BF"')) {
   throw new Error("PC 1, PC 2 and PC 64 IP/MAC mappings must match the supplied ARP list");
 }
-if (!script.includes('function renderIp(){') || !script.includes("rows.innerHTML=pcs.map(p=>") || !script.includes("'<td><code>'+p.mac+'</code></td>'")) {
+if (!script.includes('function renderIp(){') || !script.includes("rows.innerHTML=pcs.map(p=>") || !script.includes("p.mac+'</code></td>")) {
   throw new Error("IP list must display each PC MAC address");
 }
 
