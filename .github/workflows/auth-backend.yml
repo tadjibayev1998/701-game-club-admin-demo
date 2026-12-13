@@ -1,0 +1,41 @@
+name: Admin Authentication Backend
+on:
+  push:
+    branches: [feature/real-auth-backend]
+    paths:
+      - "backend/**"
+      - "docker-compose.auth.yml"
+      - ".github/workflows/auth-backend.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "backend/**"
+      - "docker-compose.auth.yml"
+      - ".github/workflows/auth-backend.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: backend/pyproject.toml
+      - name: Install API and test dependencies
+        run: pip install -e ".[dev]"
+      - name: Run authentication tests
+        env:
+          JWT_SECRET: test-secret-which-is-at-least-32-characters-long
+          DATABASE_URL: sqlite:///./ci-auth.db
+        run: pytest -q
+      - name: Compile Python sources
+        run: python -m compileall -q app tests
