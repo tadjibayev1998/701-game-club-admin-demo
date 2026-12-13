@@ -55,18 +55,18 @@
     </section>
     <section class="auth-card">
       <h2>Tizimga kirish</h2><p class="lead">Login va parolingizni kiriting.</p>
-      <form class="auth-form" id="loginForm" onsubmit="return loginDemo()">
+      <form class="auth-form" id="loginForm" onsubmit="loginDemo();return false">
         <label for="loginUsername">Login<div class="auth-input-wrap"><input class="auth-input" id="loginUsername" name="username" autocomplete="username" placeholder="Login" required></div></label>
         <label for="loginPassword">Parol<div class="auth-input-wrap"><input class="auth-input" id="loginPassword" name="password" type="password" autocomplete="current-password" placeholder="Parol" required><button class="auth-show" type="button" onclick="toggleLoginPassword()" id="showPasswordButton">Ko‘rsatish</button></div></label>
         <div class="auth-error" id="loginError" role="alert" aria-live="polite"></div>
         <button class="btn primary auth-submit" type="submit">Kirish</button>
       </form>
-      <div class="auth-demo-title">DEMO KIRISH MA’LUMOTLARI · SINASH UCHUN TANLANG</div>
+      <div class="auth-demo-title">VAQTINCHALIK DEMO LOGINLARI</div>
       <div class="auth-accounts">
-        <button class="auth-account" type="button" onclick="fillDemoCredentials('admin')"><b>Admin</b><span>Login: admin</span><span>Parol: 701Admin!2026</span></button>
-        <button class="auth-account" type="button" onclick="fillDemoCredentials('superadmin')"><b>Super Admin</b><span>Login: superadmin</span><span>Parol: 701Super!2026</span></button>
+        <button class="auth-account" type="button" onclick="fillDemoCredentials('admin')"><b>ADMIN</b><span>Login: <strong>yusuf</strong><br>Parol: <strong>0701demo</strong><br>Panelni tekshirish</span></button>
+        <button class="auth-account" type="button" onclick="fillDemoCredentials('superadmin')"><b>SUPER ADMIN</b><span>Login: <strong>caesar</strong><br>Parol: <strong>12701demo</strong><br>Boshqaruv markazini tekshirish</span></button>
       </div>
-      <div class="auth-warning"><b>Demo xavfsizlik eslatmasi.</b> Bu ochiq, backend’siz prototip. Login va parollar faqat sinov uchun; haqiqiy parol yoki mijoz ma’lumotlarini kiritmang.</div>
+      <div class="auth-warning"><b>Faqat test uchun.</b> Bu loginlar brauzer ichidagi vaqtinchalik demo rejimida ishlaydi. Haqiqiy autentifikatsiya emas; maxfiy yoki haqiqiy mijoz ma’lumotlarini kiritmang.</div>
     </section>
   </div>
 </div>
@@ -131,10 +131,15 @@
       </tbody></table></div>
       <p class="role-table-note">Super Admin barcha operatsion bo‘limlarga ham kira oladi. Admin kundalik ishlarni boshqaradi, lekin Super Admin markaziga kira olmaydi.</p>
     </div>
-    <div class="panel"><div class="ptop"><div><h2>Demo hisoblar</h2><p>Sinov uchun mavjud rollar</p></div></div>
-      <div class="row"><span><b>admin</b><small>Admin · Operatsion boshqaruv</small></span><span class="tag ok">Faol demo</span></div>
-      <div class="row"><span><b>superadmin</b><small>Super Admin · To‘liq boshqaruv</small></span><span class="tag ok">Faol demo</span></div>
-      <p class="role-table-note">Bu hisoblar demo kodida belgilangan. Haqiqiy xodim hisoblari, parolni o‘zgartirish va serverdagi ruxsat tekshiruvi keyingi backend bosqichida amalga oshiriladi.</p>
+    <div class="panel"><div class="ptop"><div><h2>Admin hisoblarini boshqarish</h2><p>Yangi Admin hisobini faqat Super Admin yaratadi</p></div></div>
+      <form id="createAdminForm" class="form" onsubmit="createAdminAccount();return false">
+        <div class="field"><label>Login</label><input id="newAdminUsername" required minlength="3" maxlength="64"></div>
+        <div class="field"><label>To‘liq ism</label><input id="newAdminFullName" maxlength="120"></div>
+        <div class="field"><label>Yangi parol (kamida 12 belgi)</label><input id="newAdminPassword" type="password" required minlength="12" maxlength="256"></div>
+        <div class="field" style="align-content:end"><button class="btn primary" type="submit">Admin yaratish</button></div>
+      </form>
+      <div class="tablewrap" style="margin-top:14px"><table><thead><tr><th>Login</th><th>Ism</th><th>Rol</th><th>Holat</th></tr></thead><tbody id="staffAccountRows"><tr><td colspan="4" class="muted">Serverdan yuklanmoqda...</td></tr></tbody></table></div>
+      <p class="role-table-note">Parollar qayta ko‘rsatilmaydi. Hisob yaratish server tomonidan tekshiriladi va qayd etiladi.</p>
     </div>
   </div>
   <div class="panel"><div class="ptop"><div><h2>Kirish faolligi</h2><p>Ushbu brauzer sessiyasidagi kirishlar</p></div><span id="authActivityCount" class="tag">0 ta qayd</span></div>
@@ -143,11 +148,11 @@
 </section>
 </div></main></div><div id="modalRoot"></div><div id="toastRoot"></div>
 <script>
-
+window.DEMO_AUTH_MODE=true;
 let currentUser=null,demoAuthInitialized=false,authFailCount=0,authLockedUntil=0;
 const demoAuthUsers=[
- {username:"admin",password:"701Admin!2026",role:"admin",name:"Admin"},
- {username:"superadmin",password:"701Super!2026",role:"superadmin",name:"Super Admin"}
+  {username:"yusuf",password:"0701demo",role:"admin",name:"Yusuf — Admin"},
+  {username:"caesar",password:"12701demo",role:"superadmin",name:"Caesar — Super Admin"}
 ];
 let authActivity=[];
 function fillDemoCredentials(role){const account=demoAuthUsers.find(x=>x.role===role);if(!account)return;document.getElementById("loginUsername").value=account.username;document.getElementById("loginPassword").value=account.password;document.getElementById("loginError").textContent="";document.getElementById("loginPassword").focus()}
@@ -378,4 +383,4 @@ function renderAll(){saveFinanceData();syncBookingStates();renderStats();renderM
 function expireDayPromoSessions(){let now=timeNow(),expired=sessions.filter(s=>s.sessionMode==="daypromo"&&now>=new Date(new Date(s.started).setHours(18,0,0,0)));if(!expired.length)return;expired.forEach(s=>{let bar=s.services.reduce((a,x)=>a+x.total,0),fee=40000;closed.unshift({pc:s.pc,customer:s.customer,customerId:s.customerId||customerForSession(s)?.id||null,started:s.started,arrived:s.arrived,ended:now.toISOString(),minutes:elapsed(s),fee,bar,total:fee+bar,services:s.services,payment:s.payment,sessionMode:"daypromo"});settleSessionFinance(s,fee,bar,s.payment,now.toISOString(),"PC #"+s.pc+" kunduzgi aksiya");recordFinanceTransactions({at:now.toISOString(),type:"command",desc:"PC "+s.pc+" DAY_PROMO_END demo",amount:0});sessions=sessions.filter(x=>x.pc!==s.pc);let p=pcs[s.pc-1];p.state="free";p.powered=false;p.selected=false;if(activePc===s.pc)activePc=null});renderAll();toast(expired.length+" ta kunduzgi aksiya seansi 18:00 da avtomatik tugatildi")}
 function clock(){document.getElementById("clock").textContent=timeNow().toLocaleString("uz-UZ",{hour:"2-digit",minute:"2-digit",day:"2-digit",month:"short"})}
 document.getElementById("cashierDate").value=dateKey(new Date());document.getElementById("financeDate").value=dateKey(new Date());document.getElementById("financeMonth").value=dateKey(new Date()).slice(0,7);document.getElementById("expenseDate").value=dateKey(new Date());function init(){document.getElementById("barDate").value=dateKey(new Date());renderAll();clock();expireDayPromoSessions();setInterval(()=>{clock();expireDayPromoSessions();syncBookingStates();if(document.getElementById("page-sessions").classList.contains("active"))renderSessions();if(document.getElementById("page-bookings").classList.contains("active"))renderBookings();if(activePc)renderSelectedPcPanel()},30000)}bootDemoAuth();
-</script></body></html>
+</script><script src="./auth-api.js"></script></body></html>

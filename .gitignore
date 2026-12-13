@@ -1,0 +1,9 @@
+.env
+.env.*
+!.env.auth.example
+*.db
+__pycache__/
+.pytest_cache/
+.venv/
+dist/
+build/
