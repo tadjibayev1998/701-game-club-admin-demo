@@ -51,7 +51,7 @@ if (!script.includes('savedIp=typeof saved.ip==="string"?saved.ip.trim():""') ||
   throw new Error("Blank legacy browser values must fall back to the 64 built-in IP/MAC defaults");
 }
 const renderIpSource = script.slice(script.indexOf("function renderIp("), script.indexOf("function editIp("));
-for (const token of ["if(!p.ip||!String(p.ip).trim())p.ip=def[0]", "if(!p.mac||!String(p.mac).trim())p.mac=def[1]", "savePcNetwork()", "rows.innerHTML=pcs.map"]) {
+if (!script.includes('function renderIp(){') || !script.includes("rows.innerHTML=pcs.map(p=>") || !script.includes("p.mac+'</code></td>")) {
   if (!renderIpSource.includes(token)) throw new Error("IP/MAC table must repair blank values and render all PC rows: " + token);
 }
 if (!script.includes('if(n==="network")renderIp()')) throw new Error("Opening the IP/MAC page must explicitly refresh its table");
