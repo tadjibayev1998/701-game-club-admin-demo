@@ -20,7 +20,7 @@ const required = [
   "customerCrmStats", "customerTopRows", "function customerStats(c)",
   "function customerTopupTotal(c,amount)", "if(amount<30000)return amount", "vipBonuses[amount]", "30000:36000", "100000:140000", "200000:300000", "value=\"10000\">10 000", "value=\"20000\">20 000", "value=\"30000\">30 000", "function openQuickCustomerTopup()", "function searchQuickCustomerTopup()", "quickTopSearch", "quickTopResults", "c.login||\"\").toLowerCase().includes(q)", "Mijoz balansini to‘ldirish", "function openCustomerTopup(id)", "function confirmCustomerTopup(id)", "Balansni to‘ldirish", "Ichki admin qaydlari", "function toggleCustomerVip(id)", "function toggleCustomerStatus(id)", "function saveCustomerEdit(id)", "function addCustomerNote(id)", "walletTransactions", "adminEvents", "Mijozlar CRM", "function openBarPicker(n)", "function renderBarPicker()", "function confirmBarCart()", "function addBarCartItem(id)", "barSalesLedger.push(sale)", "ledgerId", "s.services.push({...sale})", "bar-product-grid", "prodImage",
   "renderFinance", "saveTariffs", "saveBonuses", "IP manzillar",
-  "MAC maydoni olib tashlangan", "sessionRows", "closedRows",
+  "IP va MAC manzillar", "pcNetworkDefaults", "savePcNetwork", "sessionRows", "closedRows",
   "function barServiceSelected()", 'function addTime(n){let s=sessions.find(x=>x.pc===n);if(!s||!Number.isFinite(s.paidAmount)||s.sessionMode==="daypromo"||s.promoFree)', "Vaqt qo‘shish", "Seansni yopish",
   "bar xizmatlari", "192.168.88.110", "toggleSelected", "YO‘LAK", "vipBonuses", "selectedPcPanel", "renderSelectedPcPanel", "setSelectedPower", "setPcPower", "TO‘LANADIGAN JAMI", "Mijoz kelgan vaqt", "PC '+p.num+'"
 ];
@@ -41,6 +41,23 @@ if (html.includes('data-page="pcs"') || html.includes('id="page-pcs"')) {
 }
 if (!html.includes('id="overviewMap"') || !html.includes('id="selectedPcPanel"')) {
   throw new Error("Dashboard must contain the PC map and selected-PC control panel");
+}
+
+if (!html.includes('id="editMacValue"') || !script.includes('function validMac(mac)') || !script.includes('mac:saved.mac??def[1]') || !script.includes('localStorage.setItem("701_demo_pc_network"')) {
+  throw new Error("PC network details must include editable MAC addresses and persist changes locally");
+}
+if (!html.includes('<th>MAC manzil</th>') || !html.includes('64 / 64 kiritilgan') || !html.includes('192.168.88.101|08-BF-B8-3A-71-F0')) {
+  throw new Error("IP/MAC page must render all imported client-PC network information");
+}
+const networkDefaults = script.slice(script.indexOf("const pcNetworkDefaults=["), script.indexOf("const savedPcNetwork="));
+const networkRecords = [...networkDefaults.matchAll(/"192\.168\.88\.[0-9]+\|[0-9A-F]{2}(?:-[0-9A-F]{2}){5}"/g)];
+if (networkRecords.length !== 64) throw new Error("Exactly 64 IP/MAC records must be preloaded");
+if (!networkDefaults.includes('"192.168.88.101|08-BF-B8-3A-71-F0"') || !networkDefaults.includes('"192.168.88.2|08-BF-B8-3A-71-FB"') || !networkDefaults.includes('"192.168.88.64|B0-82-E2-A0-1F-BF"')) {
+  throw new Error("PC 1, PC 2 and PC 64 IP/MAC mappings must match the supplied ARP list");
+}
+if (!html.includes('MAK manzil')) { /* visible MAC label uses the standard spelling below */ }
+if (!script.includes('function renderIp(){') || !script.includes('(p.mac||\'<span class="muted">Aniqlanmagan</span>\')')) {
+  throw new Error("IP list must display each PC MAC address");
 }
 
 const remoteControlsPos = html.indexOf('class="actions remote-controls"');
@@ -129,7 +146,7 @@ if (!powerSource.includes("if(!on&&sessions.some(s=>s.pc===p.num))return false")
   throw new Error("Power-off must be blocked while a PC has an active session");
 }
 
-for (const forbidden of ["fetch(", "XMLHttpRequest", "WebSocket", "pcMac", "Wake-on-LAN"]) {
+for (const forbidden of ["fetch(", "XMLHttpRequest", "WebSocket", "Wake-on-LAN"]) {
   if (script.includes(forbidden)) throw new Error("Demo must not contain network/legacy MAC control: " + forbidden);
 }
 
