@@ -271,6 +271,15 @@ if(!script.includes('costPrice:unitCost')||!script.includes('unitPrice,pc:served
 if(!script.includes('x.revenue-x.cost')||!script.includes('barProfit')||!script.includes('sale.costPrice=cost')||!script.includes('Number(product?.costPrice)||0')) throw new Error("Bar gross profit must be calculated from saved purchase cost and sales revenue");
 if(!script.includes('costPrice<=0')||!script.includes('Kelgan (xarid) narxi')) throw new Error("New bar products must require a valid purchase cost");
 
+
+// 9+1 bonus PC must be posted to the financial ledger at session close, without being treated as cash revenue.
+const settlePromo=script.slice(script.indexOf("function settleSessionFinance"),script.indexOf("function recordFinanceAudit"));
+for(const token of ['if(s.promoFree)','bonusKind:"9+1"','bonusAmount:bonusValue','payment:"Bonus"','customer:s.customer||"Mehmon"','amount:0']) if(!settlePromo.includes(token)) throw new Error("9+1 bonus session must create a zero-revenue, customer-attributed bonus ledger record: "+token);
+if(!script.includes('x.bonusKind==="9+1"?"9+1 BONUS MIJOZ"')) throw new Error("Kassa must identify the 9+1 bonus customer operation");
+if(!script.includes('x.bonusKind==="9+1"?"9+1 bonus mijoz"')) throw new Error("Finance operation history must identify the 9+1 bonus customer");
+if(!script.includes('monthPromoBonuses=monthTx.filter(x=>x.bonusKind==="9+1"&&Number(x.bonusAmount)>0)') || !script.includes('monthWallet.length+monthPromoBonuses.length')) throw new Error("Monthly bonus totals and count must include 9+1 promotional sessions");
+if(!html.includes('Tanlangan oyda berilgan bonus (balans + 9+1)')) throw new Error("Finance bonus summary must disclose that it includes 9+1 promotional value");
+
 console.log("Admin demo validation passed: JavaScript parses; 64 PCs, zone allocation, dual session modes, selected-session Stop, PC power controls, customer/guest reminder bookings, login autocomplete search and selection, required phone, zone-first multi-PC selection with PC-derived count, no PC locking or end time, 20-minute no-show expiry, Pay After Play conversion, multi-product bar cart, product images, hourly finance and manual-IP-only safeguards are present.");
 
 
