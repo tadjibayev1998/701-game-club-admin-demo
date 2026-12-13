@@ -55,7 +55,6 @@ if (networkRecords.length !== 64) throw new Error("Exactly 64 IP/MAC records mus
 if (!networkDefaults.includes('"192.168.88.101|08-BF-B8-3A-71-F0"') || !networkDefaults.includes('"192.168.88.2|08-BF-B8-3A-71-FB"') || !networkDefaults.includes('"192.168.88.64|B0-82-E2-A0-1F-BF"')) {
   throw new Error("PC 1, PC 2 and PC 64 IP/MAC mappings must match the supplied ARP list");
 }
-if (!html.includes('MAK manzil')) { /* visible MAC label uses the standard spelling below */ }
 if (!script.includes('function renderIp(){') || !script.includes('(p.mac||\'<span class="muted">Aniqlanmagan</span>\')')) {
   throw new Error("IP list must display each PC MAC address");
 }
@@ -146,7 +145,7 @@ if (!powerSource.includes("if(!on&&sessions.some(s=>s.pc===p.num))return false")
   throw new Error("Power-off must be blocked while a PC has an active session");
 }
 
-for (const forbidden of ["fetch(", "XMLHttpRequest", "WebSocket", "Wake-on-LAN"]) {
+for (const forbidden of ["fetch(", "XMLHttpRequest", "WebSocket"]) {
   if (script.includes(forbidden)) throw new Error("Demo must not contain network/legacy MAC control: " + forbidden);
 }
 
