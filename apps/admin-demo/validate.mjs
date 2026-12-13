@@ -18,7 +18,7 @@ const required = [
   "Seans rejimi", "Pullik ochish", "Pay After Play", "startMode", "startAmount", "paidAmount", "toggleStartMode", "POWER_ON_QUEUED", "openStartDialog", "confirmStartSelected",
   "newCustomer", "customerDetail", "newBooking", "newProduct", "id=\"page-bar\"", "barProductCount", "barHistoryRows", "function barSalesSummary(date)", "function saveProductEdit(id)",
   "customerCrmStats", "customerTopRows", "function customerStats(c)",
-  "function customerTopupTotal(c,amount)", "if(amount<30000)return amount", "vipBonuses[amount]", "30000:36000", "100000:140000", "200000:300000", "value=\"10000\">10 000", "value=\"20000\">20 000", "value=\"30000\">30 000", "function openQuickCustomerTopup()", "function searchQuickCustomerTopup()", "quickTopSearch", "quickTopResults", "c.login||\"\").toLowerCase().includes(q)", "Mijoz balansini to‘ldirish", "function openCustomerTopup(id)", "function confirmCustomerTopup(id)", "Balansni to‘ldirish", "Ichki admin qaydlari", "function toggleCustomerVip(id)", "function toggleCustomerStatus(id)", "function saveCustomerEdit(id)", "function addCustomerNote(id)", "walletTransactions", "adminEvents", "Mijozlar CRM", "function openBarPicker(n)", "function renderBarPicker()", "function confirmBarCart()", "function addBarCartItem(id)", "barSalesLedger.push(sale)", "ledgerId", "s.services.push({...sale})", "bar-product-grid", "prodImage",
+  "function customerTopupTotal(c,amount)", "if(amount<30000)return amount", "vipBonuses[amount]", "30000:36000", "100000:140000", "200000:300000", "function openQuickCustomerTopup()", "function searchQuickCustomerTopup()", "quickTopSearch", "quickTopResults", "c.login||\"\").toLowerCase().includes(q)", "Mijoz balansini to‘ldirish", "function openCustomerTopup(id)", "function confirmCustomerTopup(id)", "Balansni to‘ldirish", "Ichki admin qaydlari", "function toggleCustomerVip(id)", "function toggleCustomerStatus(id)", "function saveCustomerEdit(id)", "function addCustomerNote(id)", "walletTransactions", "adminEvents", "Mijozlar CRM", "function openBarPicker(n)", "function renderBarPicker()", "function confirmBarCart()", "function addBarCartItem(id)", "barSalesLedger.push(sale)", "ledgerId", "s.services.push({...sale})", "bar-product-grid", "prodImage",
   "renderFinance", "saveTariffs", "saveBonuses", "IP manzillar",
   "IP va MAC manzillar", "pcNetworkDefaults", "savePcNetwork", "sessionRows", "closedRows",
   "function barServiceSelected()", 'function addTime(n){let s=sessions.find(x=>x.pc===n);if(!s||!Number.isFinite(s.paidAmount)||s.sessionMode==="daypromo"||s.promoFree)', "Vaqt qo‘shish", "Seansni yopish",
@@ -282,11 +282,25 @@ if (!script.includes("profileTopAmount") || !script.includes("profileTopMethod")
 if (!script.includes("walletTransactions.push") || !script.includes("Balans to‘ldirildi")) throw new Error("Customer profile top-up must write wallet and admin history");
 if (!script.includes('if(!c||c.status==="blocked")')) throw new Error("Blocked customers must not receive top-ups from their profile");
 
+const settingsPageStart=html.indexOf('<section class="page" id="page-settings">');
+const settingsPageEnd=html.indexOf('</section>',settingsPageStart);
+const settingsPage=html.slice(settingsPageStart,settingsPageEnd);
+for(const token of ['id="newBonusAmount"','id="newBonusRegularTotal"','id="newBonusVipTotal"','onclick="addBonusTier()"','id="bonusRows"','O‘chirish']) if(!settingsPage.includes(token)) throw new Error("Editable bonus-package controls missing: "+token);
+for(const token of ['function loadSavedTariffs()','function loadSavedBonusSettings()','localStorage.getItem("701_demo_tariffs")','localStorage.getItem("701_demo_bonus_settings")','localStorage.setItem("701_demo_tariffs"','localStorage.setItem("701_demo_bonus_settings"','function addBonusTier()','function deleteBonusTier(amount)','function collectBonusEditor()','function customerTopupOptions(c)']) if(!script.includes(token)) throw new Error("Persistent tariff/bonus package logic missing: "+token);
+if(!script.includes('const loadedBonusSettings=loadSavedBonusSettings()') || !script.includes('tariffs=loadSavedTariffs()')) throw new Error("Saved tariff and bonus packages must load when the demo opens");
+if(!script.includes('<select id="profileTopAmount">\'+customerTopupOptions(c)+\'</select>')) throw new Error("Customer top-up options must be generated from the current saved bonus packages");
+const saveTariffFn=script.slice(script.indexOf("function saveTariffs()"),script.indexOf("function collectBonusEditor()"));
+if(!saveTariffFn.includes('localStorage.setItem("701_demo_tariffs"') || !saveTariffFn.includes('tariffs=next')) throw new Error("Tariff edits must persist after save");
+const bonusFn=script.slice(script.indexOf("function saveBonuses()"),script.indexOf("function syncBookingStates()"));
+for(const token of ['persistBonusSettings(config)','bonuses=config.regular','vipBonuses=config.vip','function addBonusTier()','function deleteBonusTier(amount)']) if(!bonusFn.includes(token)) throw new Error("Bonus package add/edit/delete persistence missing: "+token);
+if(!script.includes('rate:moneyRate(p.zone)')) throw new Error("New sessions must snapshot the active zone tariff so existing sessions retain their original rate");
+if(!script.includes('bonusAmount:bonus,payment:method,customerId:c.id') || !script.includes('bonusDelta:bonus')) throw new Error("Each top-up must preserve the actual bonus value in its historical transaction snapshot");
+
 
 const topupStart = script.indexOf("function customerTopupTotal(c,amount)");
 const topupEnd = script.indexOf("\\nfunction confirmCustomerTopup(", topupStart);
 const topupSource = script.slice(topupStart, topupEnd);
-if (!topupSource.includes("if(amount<30000)return amount") || !topupSource.includes("if(c.vip&&vipBonuses[amount])return vipBonuses[amount]") || !topupSource.includes("return bonuses[amount]||amount") || !html.includes("vipBonuses={50000:70000,100000:140000,200000:300000}")) {
+if (!topupSource.includes("if(amount<30000)return amount") || !topupSource.includes("if(c.vip&&vipBonuses[amount])return vipBonuses[amount]") || !topupSource.includes("return bonuses[amount]||amount") || !html.includes("defaultVipBonuses={50000:70000,100000:140000,200000:300000}")) {
   throw new Error("VIP top-up bonuses must override the 50,000, 100,000 and 200,000 tiers (70,000; 140,000; 300,000)");
 }
 
