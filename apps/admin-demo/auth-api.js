@@ -1,40 +1,62 @@
 (function () {
   if (window.DEMO_AUTH_MODE) {
+    const defaultPermissions = ["overview","customers","cashier","services","reports","bookings"];
     const staff = [
-      {username:"yusuf",full_name:"Yusuf — Admin",role:"admin",is_active:true},
-      {username:"caesar",full_name:"Caesar — Super Admin",role:"superadmin",is_active:true}
+      {username:"yusuf",first_name:"Yusuf",last_name:"Admin",password:"0701demo",role:"admin",is_active:true,permissions:defaultPermissions.slice(),last_login:null},
+      {username:"caesar",first_name:"Caesar",last_name:"Super Admin",password:"12701demo",role:"superadmin",is_active:true,permissions:["*"],last_login:null}
     ];
+    const actions = [];
     const esc = value => String(value == null ? "" : value).replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;").replaceAll("'","&#39;");
+    const stamp = () => new Date().toLocaleString("uz-UZ");
+    function logAction(user, action) { actions.unshift({at:stamp(),user:user.username,action,by:currentUser?.username||"tizim"}); }
+    window.findDemoStaff = function(username,password) {
+      const user=staff.find(x=>x.username===username&&x.password===password&&x.is_active);
+      if(!user)return null;
+      user.last_login=stamp(); logAction(user,"Tizimga kirdi");
+      return {username:user.username,role:user.role,name:user.first_name+" "+user.last_name};
+    };
     window.renderStaffAccounts = function () {
-      const body = document.getElementById("staffAccountRows");
-      if (!body) return;
-      body.innerHTML = staff.map(user => "<tr><td><b>"+esc(user.username)+"</b></td><td>"+esc(user.full_name)+"</td><td>"+esc(user.role)+"</td><td>"+(user.is_active?"Faol":"Nofaol")+"</td></tr>").join("");
+      const body=document.getElementById("staffAccountRows"); if(!body)return;
+      body.innerHTML=staff.map(user=>'<tr><td>'+esc(user.first_name+" "+user.last_name)+'</td><td><b>'+esc(user.username)+'</b></td><td>'+esc(user.role==="superadmin"?"Super Admin":"Admin")+'</td><td>'+(user.is_active?'<span class="tag ok">Faol</span>':'<span class="tag bad">Bloklangan</span>')+'</td><td>'+esc(user.last_login||"Hali kirmagan")+'</td><td><div class="actions"><button class="btn small" onclick="toggleDemoStaff(\''+esc(user.username)+'\')">'+(user.is_active?"Bloklash":"Faollashtirish")+'</button><button class="btn small" onclick="resetDemoStaffPassword(\''+esc(user.username)+'\')">Parol</button><button class="btn small" onclick="showDemoStaffPermissions(\''+esc(user.username)+'\')">Ruxsatlar</button></div></td></tr>').join("");
+      const logs=document.getElementById("staffActionRows");
+      if(logs)logs.innerHTML=actions.length?actions.map(x=>'<tr><td>'+esc(x.at)+'</td><td>'+esc(x.user)+'</td><td>'+esc(x.action)+'</td><td>'+esc(x.by)+'</td></tr>').join(""):'<tr><td colspan="4" class="muted">Hozircha qayd yo‘q.</td></tr>';
+      const count=document.getElementById("staffActionCount");if(count)count.textContent=actions.length+" ta qayd";
     };
     window.createAdminAccount = function () {
-      if (currentUser?.role !== "superadmin") return;
-      const username = document.getElementById("newAdminUsername").value.trim().toLowerCase();
-      const fullName = document.getElementById("newAdminFullName").value.trim();
-      const password = document.getElementById("newAdminPassword").value;
-      if (!/^[a-z0-9._-]{3,32}$/.test(username) || !fullName || password.length < 12) {
-        if (typeof toast === "function") toast("Login, ism yoki parol talablarga mos emas. Parol kamida 12 belgi bo‘lsin.");
-        return;
-      }
-      if (staff.some(user => user.username === username)) {
-        if (typeof toast === "function") toast("Bu login allaqachon mavjud.");
-        return;
-      }
-      staff.push({username,full_name:fullName,role:"admin",is_active:true});
-      document.getElementById("createAdminForm").reset();
-      window.renderStaffAccounts();
-      if (typeof toast === "function") toast("Demo Admin hisobi yaratildi (faqat shu sahifa xotirasida).");
+      if(currentUser?.role!=="superadmin")return;
+      const first=document.getElementById("newAdminFirstName").value.trim();
+      const last=document.getElementById("newAdminLastName").value.trim();
+      const username=document.getElementById("newAdminUsername").value.trim().toLowerCase();
+      const password=document.getElementById("newAdminPassword").value;
+      const role=document.getElementById("newAdminRole").value;
+      const permissions=[...document.querySelectorAll('input[name="staffPermission"]:checked')].map(x=>x.value);
+      if(!first||!last||!/^[a-z0-9._-]{3,32}$/.test(username)||password.length<12){toast("Ism, familiya, login yoki parol talablarga mos emas. Parol kamida 12 belgi bo‘lsin.");return;}
+      if(staff.some(x=>x.username===username)){toast("Bu login allaqachon mavjud.");return;}
+      const user={username,first_name:first,last_name:last,password,role,is_active:true,permissions,last_login:null};
+      staff.push(user);logAction(user,"Yangi xodim yaratildi ("+(role==="superadmin"?"Super Admin":"Admin")+")");
+      document.getElementById("createAdminForm").reset();window.renderStaffAccounts();toast("Yangi xodim demo rejimida yaratildi.");
     };
-    const originalRenderSuperAdmin = window.renderSuperAdmin;
-    window.renderSuperAdmin = function () {
-      if (typeof originalRenderSuperAdmin === "function") originalRenderSuperAdmin();
-      window.renderStaffAccounts();
+    window.toggleDemoStaff = function(username){
+      if(currentUser?.role!=="superadmin")return;const u=staff.find(x=>x.username===username);if(!u||u.username==="caesar"){toast("Asosiy Super Admin akkauntini bloklab bo‘lmaydi.");return;}
+      u.is_active=!u.is_active;logAction(u,u.is_active?"Xodim faollashtirildi":"Xodim vaqtincha bloklandi");window.renderStaffAccounts();toast(u.is_active?"Xodim faollashtirildi":"Xodim bloklandi");
     };
+    window.resetDemoStaffPassword = function(username){
+      if(currentUser?.role!=="superadmin")return;const u=staff.find(x=>x.username===username);if(!u)return;
+      const next=prompt("Yangi parolni kiriting (kamida 12 belgi):");if(next===null)return;if(next.length<12){toast("Parol kamida 12 belgidan iborat bo‘lishi kerak.");return;}
+      u.password=next;logAction(u,"Parol almashtirildi");window.renderStaffAccounts();toast("Demo parol almashtirildi.");
+    };
+    window.showDemoStaffPermissions = function(username){
+      if(currentUser?.role!=="superadmin")return;const u=staff.find(x=>x.username===username);if(!u)return;
+      const names={overview:"Kompyuterlar",customers:"Mijozlar",cashier:"Kassa",services:"Xizmatlar",reports:"Hisobotlar",settings:"Tizim sozlamalari",bookings:"Bronlar"};
+      const current=u.permissions.includes("*")?"Barcha bo‘limlar":u.permissions.map(x=>names[x]||x).join(", ")||"Ruxsat berilmagan";
+      const next=prompt("Xodim: "+u.first_name+" "+u.last_name+"\nJoriy ruxsatlar: "+current+"\nYangi ruxsatlarni vergul bilan kiriting: overview,customers,cashier,services,reports,settings,bookings");
+      if(next===null)return;const selected=next.split(",").map(x=>x.trim()).filter(x=>Object.hasOwn(names,x));u.permissions=selected;logAction(u,"Bo‘lim ruxsatlari yangilandi");window.renderStaffAccounts();toast("Ruxsatlar yangilandi.");
+    };
+    const originalRenderSuperAdmin=window.renderSuperAdmin;
+    window.renderSuperAdmin=function(){if(typeof originalRenderSuperAdmin==="function")originalRenderSuperAdmin();window.renderStaffAccounts();};
     return;
   }
+
 
   let apiToken = null;
   let apiUser = null;
