@@ -62,10 +62,7 @@
         <button class="btn primary auth-submit" type="submit">Kirish</button>
       </form>
       <div class="auth-demo-title">HIMOYALANGAN SERVERGA ULANISH</div>
-      <div class="auth-accounts">
-        <button class="auth-account" type="button" onclick="fillDemoCredentials('admin')"><b>Admin</b><span>Login: admin</span><span>Parol: 701Admin!2026</span></button>
-        <button class="auth-account" type="button" onclick="fillDemoCredentials('superadmin')"><b>Super Admin</b><span>Login: superadmin</span><span>Parol: 701Super!2026</span></button>
-      </div>
+      
       <div class="auth-warning"><b>Demo xavfsizlik eslatmasi.</b> Login va parollar serverdagi ma’lumotlar bazasida saqlanadi. Parollar Argon2 bilan xeshlanadi. Server manzili config.js faylida belgilanadi.</div>
     </section>
   </div>
@@ -131,10 +128,15 @@
       </tbody></table></div>
       <p class="role-table-note">Super Admin barcha operatsion bo‘limlarga ham kira oladi. Admin kundalik ishlarni boshqaradi, lekin Super Admin markaziga kira olmaydi.</p>
     </div>
-    <div class="panel"><div class="ptop"><div><h2>Demo hisoblar</h2><p>Sinov uchun mavjud rollar</p></div></div>
-      <div class="row"><span><b>admin</b><small>Admin · Operatsion boshqaruv</small></span><span class="tag ok">Faol demo</span></div>
-      <div class="row"><span><b>superadmin</b><small>Super Admin · To‘liq boshqaruv</small></span><span class="tag ok">Faol demo</span></div>
-      <p class="role-table-note">Bu hisoblar demo kodida belgilangan. Haqiqiy xodim hisoblari, parolni o‘zgartirish va serverdagi ruxsat tekshiruvi keyingi backend bosqichida amalga oshiriladi.</p>
+    <div class="panel"><div class="ptop"><div><h2>Admin hisoblarini boshqarish</h2><p>Yangi Admin hisobini faqat Super Admin yaratadi</p></div></div>
+      <form id="createAdminForm" class="form" onsubmit="createAdminAccount();return false">
+        <div class="field"><label>Login</label><input id="newAdminUsername" required minlength="3" maxlength="64"></div>
+        <div class="field"><label>To‘liq ism</label><input id="newAdminFullName" maxlength="120"></div>
+        <div class="field"><label>Yangi parol (kamida 12 belgi)</label><input id="newAdminPassword" type="password" required minlength="12" maxlength="256"></div>
+        <div class="field" style="align-content:end"><button class="btn primary" type="submit">Admin yaratish</button></div>
+      </form>
+      <div class="tablewrap" style="margin-top:14px"><table><thead><tr><th>Login</th><th>Ism</th><th>Rol</th><th>Holat</th></tr></thead><tbody id="staffAccountRows"><tr><td colspan="4" class="muted">Serverdan yuklanmoqda...</td></tr></tbody></table></div>
+      <p class="role-table-note">Parollar qayta ko‘rsatilmaydi. Hisob yaratish server tomonidan tekshiriladi va qayd etiladi.</p>
     </div>
   </div>
   <div class="panel"><div class="ptop"><div><h2>Kirish faolligi</h2><p>Ushbu brauzer sessiyasidagi kirishlar</p></div><span id="authActivityCount" class="tag">0 ta qayd</span></div>
