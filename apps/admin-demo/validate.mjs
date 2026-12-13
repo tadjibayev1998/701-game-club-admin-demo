@@ -43,7 +43,7 @@ if (!html.includes('id="overviewMap"') || !html.includes('id="selectedPcPanel"')
   throw new Error("Dashboard must contain the PC map and selected-PC control panel");
 }
 
-if (!html.includes('id="editMacValue"') || !script.includes('function validMac(mac)') || !script.includes('mac:saved.mac??def[1]') || !script.includes('localStorage.setItem("701_demo_pc_network"')) {
+if (!html.includes('id="editMacValue"') || !script.includes('function validMac(mac)') || !script.includes('(savedMac||def[1]).toUpperCase().replace(/:/g,"-")') || !script.includes('localStorage.setItem("701_demo_pc_network"')) {
   throw new Error("PC network details must include editable MAC addresses and persist changes locally");
 }
 
