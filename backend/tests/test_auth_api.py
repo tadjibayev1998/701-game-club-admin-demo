@@ -46,13 +46,33 @@ def test_auth_requires_valid_login_and_protects_superadmin_routes():
     assert admin.status_code == 200
     admin_token = admin.json()["access_token"]
     assert client.get("/api/auth/me", headers={"Authorization":f"Bearer {admin_token}"}).status_code == 200
-    assert client.get("/api/auth/users", headers={"Authorization":f"Bearer {admin_token}"}).status_code == 403
+    admin_headers = {"Authorization":f"Bearer {admin_token}"}
+    assert client.get("/api/auth/users", headers=admin_headers).status_code == 403
+    assert client.get("/api/auth/audit", headers=admin_headers).status_code == 403
+    assert client.post("/api/auth/users/admin", headers=admin_headers,
+                       json={"username":"blocked","full_name":"Blocked","password":"Blocked-password-123"}).status_code == 403
+
     owner = client.post("/api/auth/login", json={"username":"owner","password":"Owner-password-123"})
     assert owner.status_code == 200
     owner_token = owner.json()["access_token"]
-    assert client.get("/api/auth/users", headers={"Authorization":f"Bearer {owner_token}"}).status_code == 200
-    created = client.post("/api/auth/users/admin", headers={"Authorization":f"Bearer {owner_token}"},
+    owner_headers = {"Authorization":f"Bearer {owner_token}"}
+    assert client.get("/api/auth/users", headers=owner_headers).status_code == 200
+    created = client.post("/api/auth/users/admin", headers=owner_headers,
                           json={"username":"newadmin","full_name":"New Admin","password":"New-admin-password-123"})
     assert created.status_code == 201
     assert created.json()["role"] == "admin"
     assert "password_hash" not in created.json()
+
+    for _ in range(5):
+        failed = client.post("/api/auth/login", json={"username":"newadmin","password":"incorrect"})
+        assert failed.status_code == 401
+    locked = client.post("/api/auth/login", json={"username":"newadmin","password":"New-admin-password-123"})
+    assert locked.status_code == 429
+
+    assert client.post("/api/auth/logout", headers=owner_headers).status_code == 200
+    audit = client.get("/api/auth/audit", headers=owner_headers)
+    assert audit.status_code == 200
+    actions = [row["action"] for row in audit.json()]
+    assert "login_failed" in actions
+    assert "admin_created" in actions
+    assert "logout" in actions
