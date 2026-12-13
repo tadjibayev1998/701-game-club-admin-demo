@@ -414,54 +414,46 @@ if(!script.includes("function refreshFinanceViews(){let today=dateKey(new Date()
 if(!script.includes("function reloadFinanceDataFromStorage()")||!script.includes("window.addEventListener(\"storage\"")||!script.includes("701_demo_transactions")||!script.includes("refreshFinanceViews()}")) throw new Error("Kassa/Moliya must reload and refresh when transactions are written from another browser tab");
 
 
-// Admin and Super Admin demo authentication and role separation.
-const authChecks = [
+// Real server-side Admin and Super Admin authentication.
+const authClient = readFileSync(new URL("./auth-api.js", import.meta.url), "utf8");
+new Function(authClient);
+for (const token of [
   'id="loginScreen"', 'id="loginForm"', 'id="loginUsername"', 'id="loginPassword"',
-  'Login: admin', 'Parol: 701Admin!2026', 'Login: superadmin', 'Parol: 701Super!2026',
   'id="currentRoleBadge"', 'id="currentUserLabel"', 'onclick="logoutDemo()"',
   'id="page-superadmin"', 'data-role="superadmin"', 'id="authActivityRows"',
-  'function loginDemo()', 'function logoutDemo()', 'function bootDemoAuth()',
-  'sessionStorage.setItem("701_demo_auth_session"', 'sessionStorage.removeItem("701_demo_auth_session"',
-  'Bu ochiq, backend’siz prototip'
-];
-for (const token of authChecks) {
-  if (!html.includes(token) && !script.includes(token)) {
-    throw new Error("Admin/Super Admin authentication UI or logic missing: " + token);
+  'id="createAdminForm"', 'id="staffAccountRows"', 'onsubmit="loginDemo();return false"',
+  'auth-api.js', 'HIMOYALANGAN SERVERGA ULANISH'
+]) {
+  if (!html.includes(token)) throw new Error("Authentication UI missing: " + token);
+}
+for (const secret of ['701Admin!2026', '701Super!2026', 'Login: admin', 'Parol: 701Admin!2026']) {
+  if (html.includes(secret) || script.includes(secret) || authClient.includes(secret)) {
+    throw new Error("Public demo credentials must not be embedded in browser code");
   }
 }
-const loginFn = script.slice(script.indexOf("function loginDemo()"), script.indexOf("function logoutDemo()"));
-for (const token of ['demoAuthUsers.find(x=>x.username===username&&x.password===password)',
-  'account.role', 'sessionStorage.setItem("701_demo_auth_session"',
-  'openPage(account.role==="superadmin"?"superadmin":"overview")']) {
-  if (!loginFn.includes(token)) throw new Error("Demo login/role routing missing: " + token);
+for (const token of [
+  '/api/auth/login', '/api/auth/logout', '/api/auth/users', '/api/auth/users/admin',
+  '/api/auth/audit', 'Authorization = "Bearer " + apiToken',
+  'currentUser = apiUser', 'apiUser.role !== "superadmin"',
+  'window.renderSuperAdmin', 'window.createAdminAccount'
+]) {
+  if (!authClient.includes(token)) throw new Error("API-backed auth behavior missing: " + token);
 }
-const logoutFn = script.slice(script.indexOf("function logoutDemo()"), script.indexOf("function bootDemoAuth()"));
-for (const token of ['sessionStorage.removeItem("701_demo_auth_session")',
-  'document.getElementById("appShell").hidden=true',
-  'document.getElementById("loginScreen").hidden=false']) {
-  if (!logoutFn.includes(token)) throw new Error("Demo logout/session cleanup missing: " + token);
+const backendFiles = [
+  "../../backend/app/auth.py", "../../backend/app/security.py",
+  "../../backend/app/models.py", "../../backend/app/main.py"
+];
+for (const file of backendFiles) {
+  const source = readFileSync(new URL(file, import.meta.url), "utf8");
+  if (!source.length) throw new Error("Missing backend source: " + file);
 }
-const guardEnd = script.indexOf('\ndocument.querySelectorAll(".nav button")', script.indexOf("function openPage("));
-const pageGuard = script.slice(script.indexOf("function openPage("), guardEnd);
-for (const token of ['if(!currentUser)', 'n==="superadmin"&&currentUser.role!=="superadmin"',
-  'renderSuperAdmin()']) {
-  if (!pageGuard.includes(token)) throw new Error("Role-based page access guard missing: " + token);
+const authSource = readFileSync(new URL("../../backend/app/auth.py", import.meta.url), "utf8");
+const securitySource = readFileSync(new URL("../../backend/app/security.py", import.meta.url), "utf8");
+for (const token of [
+  'def require_superadmin', 'status_code=403', 'def create_admin',
+  'password_hash=hash_password(payload.password)', 'def list_audit'
+]) if (!authSource.includes(token)) throw new Error("Server-side authorization check missing: " + token);
+for (const token of ['PasswordHash.recommended()', 'jwt.encode', 'jwt.decode', 'timedelta(minutes=settings.access_token_minutes)']) {
+  if (!securitySource.includes(token)) throw new Error("Secure password/JWT implementation missing: " + token);
 }
-if (!script.includes('function updateAuthChrome()') ||
-    !script.includes('el.hidden=currentUser?.role!=="superadmin"') ||
-    !script.includes('function renderSuperAdmin()') ||
-    !script.includes('function renderAuthActivity()')) {
-  throw new Error("Role-based navigation or Super Admin dashboard rendering is incomplete");
-}
-if (!script.includes('function bootDemoAuth()') || !script.trimEnd().endsWith('bootDemoAuth();')) {
-  throw new Error("The app must wait for demo authentication before initializing the management panel");
-}
-if (script.includes('}init();')) {
-  throw new Error("The management dashboard must not initialize before login");
-}
-if (!html.includes('id="page-superadmin"') ||
-    !html.includes('Rollar va kirish huquqlari') ||
-    !html.includes('Kirish faolligi') ||
-    !html.includes('id="authActivityRows"')) {
-  throw new Error("Super Admin center must show role separation and access activity");
-}
+console.log("Admin demo validation passed: UI source and API client parse; browser contains no seeded passwords; backend auth, role checks and staff management sources are present.");
