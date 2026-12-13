@@ -308,3 +308,16 @@ for(const token of ['function recordFinanceTransactions(...rows)','function reco
 if(script.split("transactions.push(").length-1!==1) throw new Error("All transaction writes must pass through the central audited writer");
 for(const token of ['BAR_MAHSULOTI_SOTILDI','OMBORGA_KIRIM','MAHSULOT_SOZLAMASI','crmEsc(x.title)','crmEsc(x.desc)','crmEsc(x.voidReason)']) if(!script.includes(token)) throw new Error("Bar/inventory audit or finance output escaping missing: "+token);
 if(!script.includes('schemaVersion:1,exportedAt:at,transactions,financeExpenses,financeAudit,financeBudget,barSalesLedger,products,walletTransactions,closedSessions')) throw new Error("Backup must include the finance ledger, expense and audit registers, inventory and wallet transaction history");
+
+
+const cashierStart=html.indexOf('<section class="page" id="page-cashier">');
+const cashierEnd=html.indexOf('<section class="page"',cashierStart+20);
+const cashierPage=html.slice(cashierStart,cashierEnd);
+for(const token of ['id="cashierDate"','id="cashierRows"','id="walletCash"','id="barPendingCash"','id="cashierRowCount"']) if(!cashierPage.includes(token)) throw new Error("Cashier must show dated transaction rows and wallet/pending totals: "+token);
+for(const token of ['function renderCashier()','payment==="Kutilmoqda"','x.payment==="Balans"','cashierRows','cash+card+other']) if(!script.includes(token)) throw new Error("Cashier transaction reconciliation missing: "+token);
+if(!script.includes('recordFinanceTransactions({at:now,type:"bar",desc:"Bar · "+p.name+" ×"+qty,amount:lineTotal,payment:"Kutilmoqda",pc:servedPc,sessionStarted:s.started')) throw new Error("Each Bar sale must be recorded immediately as a pending cashier/finance transaction");
+if(!script.includes('function settleSessionFinance(s,fee,bar,payment,at,description)')||!script.includes('x.payment="paid"')||!script.includes('x.settledAt=at')) throw new Error("Pending Bar transactions must be settled once when their session closes");
+for(const token of ['settleSessionFinance(s,fee,bar,pay','settleSessionFinance(x,fee,bar,pay','settleSessionFinance(s,fee,bar,s.payment']) if(!script.includes(token)) throw new Error("Every session-close route must post session and settle Bar revenue: "+token);
+if(!script.includes('bonusAmount:bonus,payment:method,customerId:c.id')) throw new Error("Customer top-ups must include bonus value in the finance ledger");
+if(!script.includes('id="financeIncomeRows"')||!html.includes('<th>Bonus</th>')||!script.includes('x.payment==="Kutilmoqda"?')) throw new Error("Finance ledger must show bonus and pending Bar settlement");
+if(!script.includes('x.payment!=="Kutilmoqda"')) throw new Error("Pending Bar sales must not be counted as collected cash in the daily finance receipt");
