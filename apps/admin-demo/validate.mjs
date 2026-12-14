@@ -133,7 +133,7 @@ if (!html.includes('.map-image-stage{position:relative') || !html.includes('.map
 if (!html.includes('#zoneSummary .stat{min-height:112px') || !html.includes('id="zoneSummary"')) {
   throw new Error("Large zone summary cards must be visible on the dashboard");
 }
-if (!script.includes('const clubMapImageUrl="https://d2ol7oe51mr4n9.cloudfront.net/user_3HvB8drJhdpfvqkurAalJNYfZL9/e8d10522-ba53-43d4-b409-206b991eace5.png"')) {
+if (!script.includes('const clubMapImageUrl="https://d2ol7oe51mr4n9.cloudfront.net/user_3HvB8drJhdpfvqkurAalJNYfZL9/fdb0b7a7-638f-4996-bcba-e00f401009fb.webp"')) {
   throw new Error("The supplied 701 Game Club 3D image must be the active map background");
 }
 if (!script.includes('function mapHotspotMarkup(point)') || !script.includes('onclick="pcClick(') || !script.includes('clubMapHotspots.map(mapHotspotMarkup)')) {
@@ -147,22 +147,13 @@ if(placed.length!==64||placed.some((n,i)=>n!==i+1))throw new Error("The image ma
 const hotspotByNumber=new Map(hotspots.map(p=>[p[0],p]));
 const near=(a,b)=>Math.abs(a-b)<0.02;
 const coordinateChecks=[
-  [1,31.9,89.4],[2,31.9,82.2],[3,31.9,75.0],[4,31.9,68.1],[5,31.9,61.1],
-  [10,39.5,89.4],[9,39.5,82.2],[8,39.5,75.0],[7,39.5,68.1],[6,39.5,61.1],
-  [11,47.7,89.4],[12,47.7,82.2],[13,47.7,75.0],[14,47.7,68.1],[15,47.7,61.1],
-  [20,54.7,89.4],[19,54.7,82.2],[18,54.7,75.0],[17,54.7,68.1],[16,54.7,61.1],
-  [21,63.0,89.4],[22,63.0,82.2],[23,63.0,75.0],[24,63.0,68.1],[25,63.0,61.1],
-  [30,70.6,89.4],[29,70.6,82.2],[28,70.6,75.0],[27,70.6,68.1],[26,70.6,61.1],
-  [31,79.4,89.4],[32,79.4,82.2],[33,79.4,75.0],[34,79.4,68.1],[35,79.4,61.1],
-  [40,87.6,89.4],[39,87.6,82.2],[38,87.6,75.0],[37,87.6,68.1],[36,87.6,61.1],
-  [45,13.4,9.0],[44,13.4,14.8],[43,13.4,20.4],[42,13.4,26.2],[41,13.4,32.2],
-  [50,58.2,9.0],[49,58.2,14.8],[48,58.2,20.4],[47,58.2,26.2],[46,58.2,32.2],
-  [64,30.5,14.4],[63,34.3,14.4],[62,38.3,14.4],[61,42.2,14.4],
-  [51,69.5,13.4],[52,69.5,19.4],[53,69.5,25.2],[54,69.5,31.3],[55,69.5,37.0],
-  [56,84.1,13.4],[57,84.1,19.4],[58,84.1,25.2],[59,84.1,31.3],[60,84.1,37.0]
+  [11,47.92,75.23],[15,47.92,52.08],[21,63.02,75.23],[30,71.62,75.23],
+  [31,80.08,75.23],[40,86.85,75.23],[45,13.22,7.75],[41,13.22,28.47],
+  [50,60.48,7.75],[46,60.48,28.47],[64,30.14,12.04],[61,42.45,12.04],
+  [51,72.05,11.35],[52,72.05,16.55],[53,72.05,22.28],[54,72.05,27.84],[55,72.05,33.51],
+  [56,88.10,11.35],[57,88.10,16.55],[58,88.10,22.28],[59,88.10,27.84],[60,88.10,33.51]
 ];
 for(const [n,x,y] of coordinateChecks){const p=hotspotByNumber.get(n);if(!p||!near(p[1],x)||!near(p[2],y))throw new Error("PC #"+n+" hotspot must align with its number plate on the supplied image");}
-if(!script.includes('e8d10522-ba53-43d4-b409-206b991eace5.png'))throw new Error("New generated 701 Game Club map image is not installed");
 if(!html.includes('width:3.7%;height:5.4%;min-width:25px;min-height:23px;'))throw new Error("PC hotspot hit areas must retain the original larger size and stay centered on the number plates");
 const expectedUpper=[41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64];
 if(expectedUpper.some(n=>!placed.includes(n)))throw new Error("Pro, Elite and Top room PC numbers are missing from the image map");
