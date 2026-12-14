@@ -133,7 +133,7 @@ if (!html.includes('.map-image-stage{position:relative') || !html.includes('.map
 if (!html.includes('#zoneSummary .stat{min-height:112px') || !html.includes('id="zoneSummary"')) {
   throw new Error("Large zone summary cards must be visible on the dashboard");
 }
-if (!script.includes('const clubMapImageUrl="https://d2ol7oe51mr4n9.cloudfront.net/user_3HvB8drJhdpfvqkurAalJNYfZL9/fdb0b7a7-638f-4996-bcba-e00f401009fb.webp"')) {
+if (!script.includes('const clubMapImageUrl="https://d2ol7oe51mr4n9.cloudfront.net/user_3HvB8drJhdpfvqkurAalJNYfZL9/e8d10522-ba53-43d4-b409-206b991eace5.png"')) {
   throw new Error("The supplied 701 Game Club 3D image must be the active map background");
 }
 if (!script.includes('function mapHotspotMarkup(point)') || !script.includes('onclick="pcClick(') || !script.includes('clubMapHotspots.map(mapHotspotMarkup)')) {
