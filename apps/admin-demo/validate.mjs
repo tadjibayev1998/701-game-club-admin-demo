@@ -480,14 +480,14 @@ for (const token of [
   'id="currentRoleBadge"', 'id="currentUserLabel"', 'onclick="logoutDemo()"',
   'id="page-superadmin"', 'data-role="superadmin"', 'id="authActivityRows"',
   'id="createAdminForm"', 'id="staffAccountRows"', 'onsubmit="loginDemo();return false"',
-  'auth-api.js', 'VAQTINCHALIK DEMO LOGINLARI'
+  'auth-api.js'
 ]) {
   if (!html.includes(token)) throw new Error("Authentication UI missing: " + token);
 }
-for (const token of ['window.DEMO_AUTH_MODE=true','username:"yusuf",password:"0701demo",role:"admin"','username:"caesar",password:"12701demo",role:"superadmin"','VAQTINCHALIK DEMO LOGINLARI','Faqat test uchun']) {
+for (const token of ['window.DEMO_AUTH_MODE=true','username:"yusuf",password:"0701demo",role:"admin"','username:"caesar",password:"12701demo",role:"superadmin"']) {
   if (!html.includes(token)) throw new Error("Temporary demo login setup missing: " + token);
 }
-if (!authClient.includes('if (window.DEMO_AUTH_MODE)') || !authClient.includes('window.createAdminAccount')) {
+if (html.includes('auth-demo-title') || html.includes('auth-accounts') || html.includes('auth-warning') || html.includes('VAQTINCHALIK DEMO LOGINLARI') || html.includes('Faqat test uchun')) {\n  throw new Error('Temporary demo credentials must not be rendered on the login screen');\n}\nif (!authClient.includes('if (window.DEMO_AUTH_MODE)') || !authClient.includes('window.createAdminAccount')) {
   throw new Error("API client must defer to the temporary browser-only demo login mode");
 }
 for (const token of [
