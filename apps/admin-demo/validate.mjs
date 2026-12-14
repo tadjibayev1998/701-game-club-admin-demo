@@ -16,7 +16,7 @@ new Function(script);
 const required = [
   "length:64", "Main Zone", "Pro Zone", "Top Zone", "Elite Zone",
   "Seans rejimi", "Pullik ochish", "Pay After Play", "startMode", "startAmount", "paidAmount", "toggleStartMode", "POWER_ON_QUEUED", "openStartDialog", "confirmStartSelected",
-  "newCustomer", "customerDetail", "newBooking", "newProduct", "id=\"page-bar\"", "barProductCount", "barHistoryRows", "function barSalesSummary(date)", "function saveProductEdit(id)",
+  "function requireOpenCashierShift(operation)", "function shiftTypeTotals(shift,type)", "Avval smenani boshlang", "function closeCashierShift()", "SMENA HISOBOTI", "PC seanslari — Naqd:", "Balans to‘ldirish — Naqd:", "Bar — Naqd:", "Jami — Naqd:", "x.shiftId=paidShift.id", "function addTime(n){let s=sessions.find(x=>x.pc===n);if(!s||!Number.isFinite(s.paidAmount)", "newCustomer", "customerDetail", "newBooking", "newProduct", "id=\"page-bar\"", "barProductCount", "barHistoryRows", "function barSalesSummary(date)", "function saveProductEdit(id)",
   "customerCrmStats", "customerTopRows", "function customerStats(c)",
   "function customerTopupTotal(c,amount)", "if(amount<30000)return amount", "vipBonuses[amount]", "30000:36000", "100000:140000", "200000:300000", "function openQuickCustomerTopup()", "function searchQuickCustomerTopup()", "quickTopSearch", "quickTopResults", "c.login||\"\").toLowerCase().includes(q)", "Mijoz balansini to‘ldirish", "function openCustomerTopup(id)", "function confirmCustomerTopup(id)", "Balansni to‘ldirish", "Ichki admin qaydlari", "function toggleCustomerVip(id)", "function toggleCustomerStatus(id)", "function saveCustomerEdit(id)", "function addCustomerNote(id)", "walletTransactions", "adminEvents", "Mijozlar CRM", "function openBarPicker(n)", "function renderBarPicker()", "function confirmBarCart()", "function addBarCartItem(id)", "barSalesLedger.push(sale)", "ledgerId", "s.services.push({...sale})", "bar-product-grid", "prodImage",
   "renderFinance", "saveTariffs", "saveBonuses", "IP manzillar",
@@ -354,6 +354,29 @@ if(bonusControl.includes("Balans to‘ldirish bonusi — tanlangan oy") || bonus
 if(!html.includes('Balans to‘ldirish bonuslari — jami (barcha vaqt)') || !html.includes('9+1 aksiya bonuslari — jami (barcha vaqt)') || !html.includes('id="finTopupBonusAllTime"') || !html.includes('id="finPromoBonusAllTime"')) throw new Error("Finance must display lifetime top-up and 9+1 bonuses separately");
 const financeStats=html.slice(html.indexOf('id="page-finance"'),html.indexOf('id="finDayPcSales"'));
 if(!financeStats.includes('id="finRevenue"') || !financeStats.includes('id="finTopupBonusGranted"') || !financeStats.includes('id="finPromoBonusGranted"') || !financeStats.includes('id="finBarRevenue"') || !(financeStats.indexOf('id="finRevenue"') < financeStats.indexOf('id="finTopupBonusGranted"') && financeStats.indexOf('id="finTopupBonusGranted"') < financeStats.indexOf('id="finPromoBonusGranted"') && financeStats.indexOf('id="finPromoBonusGranted"') < financeStats.indexOf('id="finBarRevenue"'))) throw new Error("Finance KPI order must be PC revenue, granted bonuses, then Bar sales");
+
+const shiftGuards = [
+  ['function startSession(n,payAfter)', 'requireOpenCashierShift("PC seansini boshlash")'],
+  ['function startBooked(id)', 'requireOpenCashierShift("Bron orqali seans boshlash")'],
+  ['function openStartDialog(n)', 'requireOpenCashierShift("PC seansini boshlash")'],
+  ['function confirmStartSelected()', 'requireOpenCashierShift("PC seansini boshlash")'],
+  ['function confirmClose(n)', 'requireOpenCashierShift("Seans to‘lovini qabul qilish")'],
+  ['function confirmStopSelected()', 'requireOpenCashierShift("Seansni yakunlash")'],
+  ['function openBarPicker(n)', 'requireOpenCashierShift("Bar mahsuloti sotish")'],
+  ['function confirmBarCart()', 'requireOpenCashierShift("Bar mahsuloti sotish")'],
+  ['function doTopup()', 'requireOpenCashierShift("Mijoz balansini to‘ldirish")'],
+  ['function confirmCustomerTopup(id)', 'requireOpenCashierShift("Mijoz balansini to‘ldirish")']
+];
+for (const [fn, guard] of shiftGuards) {
+  const start = script.indexOf(fn);
+  const next = script.indexOf("\\nfunction ", start + fn.length);
+  const source = script.slice(start, next < 0 ? script.length : next);
+  if (start < 0 || !source.includes(guard)) throw new Error("Paid operation is not protected by the open-shift requirement: " + fn);
+}
+const shiftReport = script.slice(script.indexOf("function renderFinanceShiftReport("), script.indexOf("\\nfunction ", script.indexOf("function renderFinanceShiftReport(") + 10));
+for (const token of ['shiftTypeTotals(sh,"session")','shiftTypeTotals(sh,"topup")','shiftTypeTotals(sh,"bar")','PC seanslari — Naqd:','Balans to‘ldirish — Naqd:','Bar — Naqd:','Jami naqd:','Jami karta:']) if (!shiftReport.includes(token)) throw new Error("Shift report must split PC, top-up and Bar receipts by payment method: " + token);
+const settle = script.slice(script.indexOf("function settleSessionFinance("), script.indexOf("function recordFinanceAudit("));
+if (!settle.includes('x.shiftId=paidShift.id') || !settle.includes('x.operator=paidActor.name') || !settle.includes('x.payment=payment')) throw new Error("Pending Bar sales must be assigned to the shift that actually collects payment");
 
 console.log("Admin demo validation passed: JavaScript parses; 64 PCs, zone allocation, dual session modes, selected-session Stop, PC power controls, customer/guest reminder bookings, login autocomplete search and selection, required phone, zone-first multi-PC selection with PC-derived count, no PC locking or end time, 20-minute no-show expiry, Pay After Play conversion, multi-product bar cart, product images, hourly finance and manual-IP-only safeguards are present.");
 
