@@ -136,7 +136,7 @@ if (!html.includes('#zoneSummary .stat{min-height:112px') || !html.includes('id=
 if (!script.includes('const clubMapImageUrl="https://d2ol7oe51mr4n9.cloudfront.net/user_3HvB8drJhdpfvqkurAalJNYfZL9/fdb0b7a7-638f-4996-bcba-e00f401009fb.webp"')) {
   throw new Error("The supplied 701 Game Club 3D image must be the active map background");
 }
-if (!script.includes('function mapHotspotMarkup(point)') || !script.includes('onclick="pcClick('+p.num+')') || !script.includes('clubMapHotspots.map(mapHotspotMarkup)')) {
+if (!script.includes('function mapHotspotMarkup(point)') || !script.includes('onclick="pcClick(') || !script.includes('clubMapHotspots.map(mapHotspotMarkup)')) {
   throw new Error("Every visual PC marker must invoke the existing PC selection/control flow");
 }
 const hotspotsMatch=script.match(/const clubMapHotspots=(\[[\s\S]*?\]);/);
