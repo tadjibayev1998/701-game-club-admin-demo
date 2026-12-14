@@ -144,6 +144,16 @@ if(!hotspotsMatch)throw new Error("Interactive PC hotspot coordinates are missin
 const hotspots=new Function("return "+hotspotsMatch[1])();
 const placed=hotspots.map(p=>p[0]).sort((a,b)=>a-b);
 if(placed.length!==64||placed.some((n,i)=>n!==i+1))throw new Error("The image map must contain each PC 1–64 exactly once");
+const hotspotByNumber=new Map(hotspots.map(p=>[p[0],p]));
+const near=(a,b)=>Math.abs(a-b)<0.02;
+const coordinateChecks=[
+  [11,47.92,75.23],[15,47.92,52.08],[21,63.02,75.23],[30,69.01,75.23],
+  [31,78.32,75.23],[40,85.03,75.23],[45,13.22,7.75],[41,13.22,28.47],
+  [50,60.48,7.75],[46,60.48,28.47],[64,30.14,12.04],[61,42.45,12.04],
+  [51,72.14,11.92],[55,72.14,34.14],[56,87.37,11.92],[60,87.37,34.14]
+];
+for(const [n,x,y] of coordinateChecks){const p=hotspotByNumber.get(n);if(!p||!near(p[1],x)||!near(p[2],y))throw new Error("PC #"+n+" hotspot must align with its number plate on the supplied image");}
+if(!html.includes('width:2.9%;height:4.3%;min-width:22px;min-height:21px;'))throw new Error("PC hotspot hit areas must be compact and centered on the number plates");
 const expectedUpper=[41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64];
 if(expectedUpper.some(n=>!placed.includes(n)))throw new Error("Pro, Elite and Top room PC numbers are missing from the image map");
 for(const token of ['.map-hotspot.busy{','.map-hotspot.offline{','.map-hotspot.selected{','function pcClick(n)','function renderSelectedPcPanel()']) {
