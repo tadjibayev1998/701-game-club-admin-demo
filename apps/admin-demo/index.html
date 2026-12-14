@@ -436,5 +436,6 @@ function clock(){document.getElementById("clock").textContent=timeNow().toLocale
 document.getElementById("cashierDate").value=dateKey(new Date());document.getElementById("financeDate").value=dateKey(new Date());document.getElementById("financeMonth").value=dateKey(new Date()).slice(0,7);document.getElementById("expenseDate").value=dateKey(new Date());function init(){document.getElementById("barDate").value=dateKey(new Date());renderAll();clock();expireDayPromoSessions();setInterval(()=>{clock();expireDayPromoSessions();syncBookingStates();if(document.getElementById("page-sessions").classList.contains("active"))renderSessions();if(document.getElementById("page-bookings").classList.contains("active"))renderBookings();if(activePc)renderSelectedPcPanel()},30000)}bootDemoAuth();
 </script><script src="./auth-api.js"></script>
 <!-- Admin demo redeploy refresh: 2026-12-14 -->
+<!-- Mandatory cashier shift + split receipt report validation run: 2026-12-14 -->
 </body>
 </html>
