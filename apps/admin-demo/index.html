@@ -329,11 +329,11 @@ const clubMapHotspots=[
 [11,47,75.2],[12,47,68.8],[13,47,63.7],[14,47,57.9],[15,47,52.3],[20,54.3,75.2],[19,54.3,68.8],[18,54.3,63.7],[17,54.3,57.9],[16,54.3,52.3],
 [21,62.8,75.2],[22,62.8,68.8],[23,62.8,63.7],[24,62.8,57.9],[25,62.8,52.3],[30,69.3,75.2],[29,69.3,68.8],[28,69.3,63.7],[27,69.3,57.9],[26,69.3,52.3],
 [31,78.3,75.2],[32,78.3,68.8],[33,78.3,63.7],[34,78.3,57.9],[35,78.3,52.3],[40,84.8,75.2],[39,84.8,68.8],[38,84.8,63.7],[37,84.8,57.9],[36,84.8,52.3],
-[45,13.2,4.7],[44,13.2,10],[43,13.2,16.1],[42,13.2,22.2],[41,13.2,27.5],
-[50,60.5,4.7],[49,60.5,10],[48,60.5,16.1],[47,60.5,22.2],[46,60.5,27.5],
+[45,13.2,7.8],[44,13.2,12.6],[43,13.2,17.4],[42,13.2,22.5],[41,13.2,27.3],
+[50,60.5,7.8],[49,60.5,12.6],[48,60.5,17.4],[47,60.5,22.5],[46,60.5,27.3],
 [64,30.2,12.2],[63,34.3,12.2],[62,38.4,12.2],[61,42.5,12.2],
-[51,72.3,12],[52,72.3,18],[53,72.3,23.6],[54,72.3,29.2],[55,72.3,34.7],
-[56,87.6,12],[57,87.6,18],[58,87.6,23.6],[59,87.6,29.2],[60,87.6,34.7]];
+[51,72.3,11.5],[52,72.3,16.2],[53,72.3,21.4],[54,72.3,26.4],[55,72.3,31],
+[56,87.6,11.5],[57,87.6,16.2],[58,87.6,21.4],[59,87.6,26.4],[60,87.6,31]];
 function mapHotspotMarkup(point){const p=pcs[point[0]-1];if(!p)return"";const selected=p.selected,session=sessions.find(x=>x.pc===p.num);return '<button type="button" class="map-hotspot '+p.state+(p.powered?' powered':' power-off')+(selected?' selected':'')+'" style="left:'+point[1]+'%;top:'+point[2]+'%" onclick="pcClick('+p.num+')" aria-label="PC '+p.num+' · '+statusLabel(p)+'" aria-pressed="'+(selected?'true':'false')+'" title="PC '+p.num+' · '+statusLabel(p)+'">'+(session?'<i></i>':'')+'<b>'+p.num+'</b></button>'}
 function mapMarkup(){return '<div class="map-image-shell"><div class="map-map-legend"><span><i class="map-state-dot free"></i> Bo‘sh</span><span><i class="map-state-dot busy"></i> Band</span><span><i class="map-state-dot offline"></i> Offline</span><span><i class="map-state-dot selected"></i> Tanlangan</span><span class="map-map-hint">PC raqamini bosing — boshqaruv oynasi ochiladi</span></div><div class="map-image-viewport"><div class="map-image-stage"><img class="club-map-image" src="'+clubMapImageUrl+'" alt="701 Game Club 3D ichki joylashuv xaritasi" draggable="false"><div class="map-hotspot-layer">'+clubMapHotspots.map(mapHotspotMarkup).join("")+'</div></div></div><div class="map-image-foot">64 ta interaktiv PC · Tasdiqlangan 3D reja asosida</div></div>'}
 function renderMap(){document.getElementById("overviewMap").innerHTML=mapMarkup();document.getElementById("selectedCount").textContent=pcs.filter(p=>p.selected).length+" ta belgilangan";renderSelectedPcPanel()}
