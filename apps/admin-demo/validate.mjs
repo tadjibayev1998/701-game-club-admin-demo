@@ -369,11 +369,11 @@ const shiftGuards = [
 ];
 for (const [fn, guard] of shiftGuards) {
   const start = script.indexOf(fn);
-  const next = script.indexOf("\\nfunction ", start + fn.length);
+  const next = script.indexOf("function ", start + fn.length);
   const source = script.slice(start, next < 0 ? script.length : next);
   if (start < 0 || !source.includes(guard)) throw new Error("Paid operation is not protected by the open-shift requirement: " + fn);
 }
-const shiftReport = script.slice(script.indexOf("function renderFinanceShiftReport("), script.indexOf("\\nfunction ", script.indexOf("function renderFinanceShiftReport(") + 10));
+const shiftReport = script.slice(script.indexOf("function renderFinanceShiftReport("), script.indexOf("function ", script.indexOf("function renderFinanceShiftReport(") + 10));
 for (const token of ['shiftTypeTotals(sh,"session")','shiftTypeTotals(sh,"topup")','shiftTypeTotals(sh,"bar")','PC seanslari — Naqd:','Balans to‘ldirish — Naqd:','Bar — Naqd:','Jami naqd:','Jami karta:']) if (!shiftReport.includes(token)) throw new Error("Shift report must split PC, top-up and Bar receipts by payment method: " + token);
 const settle = script.slice(script.indexOf("function settleSessionFinance("), script.indexOf("function recordFinanceAudit("));
 if (!settle.includes('x.shiftId=paidShift.id') || !settle.includes('x.operator=paidActor.name') || !settle.includes('x.payment=payment')) throw new Error("Pending Bar sales must be assigned to the shift that actually collects payment");
