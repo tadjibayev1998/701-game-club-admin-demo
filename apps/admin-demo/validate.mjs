@@ -127,41 +127,27 @@ if (!script.includes('pcs[n-1].selected=false') || !script.includes('p.selected=
 }
 
 
-if (!html.includes('.main-floor-grid .pcrow .pc{min-height:62px') || !html.includes('.map-station-stack .pc{display:flex') || !html.includes('.map-stations-wide{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))')) {
-  throw new Error("Floor-map PC stations must preserve usable station sizes and room-specific layouts");
+if (!html.includes('.map-image-stage{position:relative') || !html.includes('.map-hotspot{position:absolute') || !html.includes('.map-image-viewport{width:100%;overflow-x:auto')) {
+  throw new Error("Original floor image must have a responsive, positioned interactive hotspot layer");
 }
 if (!html.includes('#zoneSummary .stat{min-height:112px') || !html.includes('id="zoneSummary"')) {
   throw new Error("Large zone summary cards must be visible on the dashboard");
 }
-if (!script.includes('list.slice(row*10,row*10+5)') || !script.includes('list.slice(row*10+5,row*10+10)')) {
-  throw new Error("Main Zone must retain five PCs on each side of the central aisle");
+if (!script.includes('const clubMapImageUrl="https://d2ol7oe51mr4n9.cloudfront.net/user_3HvB8drJhdpfvqkurAalJNYfZL9/fdb0b7a7-638f-4996-bcba-e00f401009fb.webp"')) {
+  throw new Error("The supplied 701 Game Club 3D image must be the active map background");
 }
-if (!script.includes('const mapRoomPlans=[') || !script.includes('mapRoomMarkup(mapRoomPlans[0])') || !script.includes('mapRoomMarkup(mapRoomPlans[4])')) {
-  throw new Error("The approved club floor map must render all five separate upper rooms");
+if (!script.includes('function mapHotspotMarkup(point)') || !script.includes('onclick="pcClick('+p.num+')') || !script.includes('clubMapHotspots.map(mapHotspotMarkup)')) {
+  throw new Error("Every visual PC marker must invoke the existing PC selection/control flow");
 }
-const mapPlansMatch = script.match(/const mapRoomPlans=(\[[\s\S]*?\]);/);
-if (!mapPlansMatch) throw new Error("Approved room-to-PC numbering plan is missing");
-const mapPlans = new Function("return " + mapPlansMatch[1])();
-const expectedRooms = [
-  {zoneId:"pro",title:"PRO ZONE",range:"PC 41–45",numbers:[45,44,43,42,41],layout:"stack"},
-  {zoneId:"elite",title:"ELITE ZONE",range:"PC 61–64",numbers:[61,62,63,64],layout:"wide"},
-  {zoneId:"pro",title:"PRO ZONE",range:"PC 46–50",numbers:[50,49,48,47,46],layout:"stack"},
-  {zoneId:"top",title:"51–55",range:"TOP ZONE",numbers:[51,52,53,54,55],layout:"stack"},
-  {zoneId:"top",title:"56–60",range:"TOP ZONE",numbers:[56,57,58,59,60],layout:"stack"}
-];
-const normalizedMapPlans = mapPlans.map(room=>({zoneId:room.zoneId,title:room.title,range:room.range,numbers:room.numbers,layout:room.layout}));
-if (JSON.stringify(normalizedMapPlans) !== JSON.stringify(expectedRooms)) {
-  throw new Error("Special-zone station numbering or physical-room order does not match the approved plan");
-}
-const allPlacedNumbers = Array.from({length:40},(_,i)=>i+1).concat(mapPlans.flatMap(room=>room.numbers)).sort((a,b)=>a-b);
-if (allPlacedNumbers.length !== 64 || allPlacedNumbers.some((n,i)=>n!==i+1)) {
-  throw new Error("Every PC from 1 to 64 must appear exactly once on the club map");
-}
-for (const token of ['class="club-floor-map"','CHEKISH JOYI','KORIDOR YO‘LAK','DIVAN / DAM OLISH','map-counter','KIRISH ESHIGI','class="club-lower-row"']) {
-  if (!script.includes(token)) throw new Error("Club floor map is missing a physical landmark: " + token);
-}
-if (!html.includes('.club-back-row{display:grid') || !html.includes('.club-middle-row{display:grid') || !html.includes('@media(max-width:700px){.club-back-row')) {
-  throw new Error("Club floor map must retain its responsive room layout");
+const hotspotsMatch=script.match(/const clubMapHotspots=(\[[\s\S]*?\]);/);
+if(!hotspotsMatch)throw new Error("Interactive PC hotspot coordinates are missing");
+const hotspots=new Function("return "+hotspotsMatch[1])();
+const placed=hotspots.map(p=>p[0]).sort((a,b)=>a-b);
+if(placed.length!==64||placed.some((n,i)=>n!==i+1))throw new Error("The image map must contain each PC 1–64 exactly once");
+const expectedUpper=[41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64];
+if(expectedUpper.some(n=>!placed.includes(n)))throw new Error("Pro, Elite and Top room PC numbers are missing from the image map");
+for(const token of ['.map-hotspot.busy{','.map-hotspot.offline{','.map-hotspot.selected{','function pcClick(n)','function renderSelectedPcPanel()']) {
+  if(!html.includes(token)&&!script.includes(token))throw new Error("Interactive map status/control behavior missing: "+token);
 }
 
 
