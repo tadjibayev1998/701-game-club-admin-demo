@@ -487,7 +487,10 @@ for (const token of [
 for (const token of ['window.DEMO_AUTH_MODE=true','username:"yusuf",password:"0701demo",role:"admin"','username:"caesar",password:"12701demo",role:"superadmin"']) {
   if (!html.includes(token)) throw new Error("Temporary demo login setup missing: " + token);
 }
-if (html.includes('auth-demo-title') || html.includes('auth-accounts') || html.includes('auth-warning') || html.includes('VAQTINCHALIK DEMO LOGINLARI') || html.includes('Faqat test uchun')) {\n  throw new Error('Temporary demo credentials must not be rendered on the login screen');\n}\nif (!authClient.includes('if (window.DEMO_AUTH_MODE)') || !authClient.includes('window.createAdminAccount')) {
+if (html.includes('auth-demo-title') || html.includes('auth-accounts') || html.includes('auth-warning') || html.includes('VAQTINCHALIK DEMO LOGINLARI') || html.includes('Faqat test uchun')) {
+  throw new Error('Temporary demo credentials must not be rendered on the login screen');
+}
+if (!authClient.includes('if (window.DEMO_AUTH_MODE)') || !authClient.includes('window.createAdminAccount')) {
   throw new Error("API client must defer to the temporary browser-only demo login mode");
 }
 for (const token of [
