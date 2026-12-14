@@ -58,9 +58,9 @@
     </section>
     <section class="auth-card">
       <h2>Tizimga kirish</h2><p class="lead">Login va parolingizni kiriting.</p>
-      <form class="auth-form" id="loginForm" onsubmit="loginDemo();return false">
-        <label for="loginUsername">Login<div class="auth-input-wrap"><input class="auth-input" id="loginUsername" name="username" autocomplete="username" placeholder="Login" required></div></label>
-        <label for="loginPassword">Parol<div class="auth-input-wrap"><input class="auth-input" id="loginPassword" name="password" type="password" autocomplete="current-password" placeholder="Parol" required><button class="auth-show" type="button" onclick="toggleLoginPassword()" id="showPasswordButton">Ko‘rsatish</button></div></label>
+      <form class="auth-form" id="loginForm" onsubmit="loginDemo();return false" autocomplete="off">
+        <label for="loginUsername">Login<div class="auth-input-wrap"><input class="auth-input" id="loginUsername" name="login-field" autocomplete="off" autocapitalize="none" spellcheck="false" readonly onfocus="this.removeAttribute('readonly')" placeholder="Login" required></div></label>
+        <label for="loginPassword">Parol<div class="auth-input-wrap"><input class="auth-input" id="loginPassword" name="password-field" type="password" autocomplete="new-password" readonly onfocus="this.removeAttribute('readonly')" placeholder="Parol" required><button class="auth-show" type="button" onclick="toggleLoginPassword()" id="showPasswordButton">Ko‘rsatish</button></div></label>
         <div class="auth-error" id="loginError" role="alert" aria-live="polite"></div>
         <button class="btn primary auth-submit" type="submit">Kirish</button>
       </form>
