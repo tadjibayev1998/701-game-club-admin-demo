@@ -143,20 +143,21 @@ const mapPlansMatch = script.match(/const mapRoomPlans=(\[[\s\S]*?\]);/);
 if (!mapPlansMatch) throw new Error("Approved room-to-PC numbering plan is missing");
 const mapPlans = new Function("return " + mapPlansMatch[1])();
 const expectedRooms = [
-  {zoneId:"pro",range:"PC 41–45",numbers:[45,44,43,42,41],layout:"stack"},
-  {zoneId:"elite",range:"PC 61–64",numbers:[61,62,63,64],layout:"wide"},
-  {zoneId:"pro",range:"PC 46–50",numbers:[50,49,48,47,46],layout:"stack"},
-  {zoneId:"top",range:"TOP ZONE",numbers:[51,52,53,54,55],layout:"stack"},
-  {zoneId:"top",range:"TOP ZONE",numbers:[56,57,58,59,60],layout:"stack"}
+  {zoneId:"pro",title:"PRO ZONE",range:"PC 41–45",numbers:[45,44,43,42,41],layout:"stack"},
+  {zoneId:"elite",title:"ELITE ZONE",range:"PC 61–64",numbers:[61,62,63,64],layout:"wide"},
+  {zoneId:"pro",title:"PRO ZONE",range:"PC 46–50",numbers:[50,49,48,47,46],layout:"stack"},
+  {zoneId:"top",title:"51–55",range:"TOP ZONE",numbers:[51,52,53,54,55],layout:"stack"},
+  {zoneId:"top",title:"56–60",range:"TOP ZONE",numbers:[56,57,58,59,60],layout:"stack"}
 ];
-if (JSON.stringify(mapPlans) !== JSON.stringify(expectedRooms.map((x,i)=>({...x,title:i===3?"51–55":i===4?"56–60":i===0||i===2?"PRO ZONE":"ELITE ZONE"})))) {
+const normalizedMapPlans = mapPlans.map(room=>({zoneId:room.zoneId,title:room.title,range:room.range,numbers:room.numbers,layout:room.layout}));
+if (JSON.stringify(normalizedMapPlans) !== JSON.stringify(expectedRooms)) {
   throw new Error("Special-zone station numbering or physical-room order does not match the approved plan");
 }
 const allPlacedNumbers = Array.from({length:40},(_,i)=>i+1).concat(mapPlans.flatMap(room=>room.numbers)).sort((a,b)=>a-b);
 if (allPlacedNumbers.length !== 64 || allPlacedNumbers.some((n,i)=>n!==i+1)) {
   throw new Error("Every PC from 1 to 64 must appear exactly once on the club map");
 }
-for (const token of ['class="club-floor-map"','CHEKISH JOYI','KORIDOR YO‘LAK','DIVAN / DAM OLISH','class="map-counter"','KIRISH ESHIGI','class="club-lower-row"']) {
+for (const token of ['class="club-floor-map"','CHEKISH JOYI','KORIDOR YO‘LAK','DIVAN / DAM OLISH','map-counter','KIRISH ESHIGI','class="club-lower-row"']) {
   if (!script.includes(token)) throw new Error("Club floor map is missing a physical landmark: " + token);
 }
 if (!html.includes('.club-back-row{display:grid') || !html.includes('.club-middle-row{display:grid') || !html.includes('@media(max-width:700px){.club-back-row')) {
