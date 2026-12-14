@@ -484,8 +484,11 @@ for (const token of [
 ]) {
   if (!html.includes(token)) throw new Error("Authentication UI missing: " + token);
 }
-for (const token of ['window.DEMO_AUTH_MODE=true','username:"yusuf",password:"0701demo",role:"admin"','username:"caesar",password:"12701demo",role:"superadmin"','VAQTINCHALIK DEMO LOGINLARI','Faqat test uchun']) {
-  if (!html.includes(token)) throw new Error("Temporary demo login setup missing: " + token);
+for (const token of ['window.DEMO_AUTH_MODE=true','username:"yusuf",password:"0701demo",role:"admin"','username:"caesar",password:"12701demo",role:"superadmin"']) {
+  if (!html.includes(token)) throw new Error("Demo authentication configuration missing: " + token);
+}
+if (html.includes('VAQTINCHALIK DEMO LOGINLARI') || html.includes('class="auth-accounts"') || html.includes('Faqat test uchun.</b>')) {
+  throw new Error("Temporary demo credentials must not be displayed below the login fields");
 }
 if (!authClient.includes('if (window.DEMO_AUTH_MODE)') || !authClient.includes('window.createAdminAccount')) {
   throw new Error("API client must defer to the temporary browser-only demo login mode");
