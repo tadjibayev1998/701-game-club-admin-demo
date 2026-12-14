@@ -484,8 +484,11 @@ for (const token of [
 ]) {
   if (!html.includes(token)) throw new Error("Authentication UI missing: " + token);
 }
-for (const token of ['window.DEMO_AUTH_MODE=true','username:"yusuf",password:"0701demo",role:"admin"','username:"caesar",password:"12701demo",role:"superadmin"','VAQTINCHALIK DEMO LOGINLARI','Faqat test uchun']) {
+for (const token of ['window.DEMO_AUTH_MODE=true','username:"yusuf",password:"0701demo",role:"admin"','username:"caesar",password:"12701demo",role:"superadmin"']) {
   if (!html.includes(token)) throw new Error("Temporary demo login setup missing: " + token);
+}
+for (const token of ['VAQTINCHALIK DEMO LOGINLARI','auth-demo-title','auth-accounts','auth-warning','Login: <strong>yusuf</strong>','Parol: <strong>0701demo</strong>','Login: <strong>caesar</strong>','Parol: <strong>12701demo</strong>','Faqat test uchun']) {
+  if (html.includes(token)) throw new Error("Temporary demo credentials must not be shown below login fields: " + token);
 }
 if (!authClient.includes('if (window.DEMO_AUTH_MODE)') || !authClient.includes('window.createAdminAccount')) {
   throw new Error("API client must defer to the temporary browser-only demo login mode");
@@ -515,4 +518,4 @@ for (const token of [
 for (const token of ['PasswordHash.recommended()', 'jwt.encode', 'jwt.decode', 'timedelta(minutes=settings.access_token_minutes)']) {
   if (!securitySource.includes(token)) throw new Error("Secure password/JWT implementation missing: " + token);
 }
-console.log("Admin demo validation passed: temporary Admin/Super Admin demo logins, role separation, local staff-account test mode, API auth client, backend role checks and password/JWT sources are present.");
+console.log("Admin demo validation passed: temporary demo credential hints are hidden; role separation, local staff-account test mode, API auth client, backend role checks and password/JWT sources are present.");
