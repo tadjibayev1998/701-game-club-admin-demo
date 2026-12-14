@@ -270,9 +270,6 @@ function saveCashierShifts(){try{localStorage.setItem("701_demo_cashier_shifts",
 function shiftActor(){return currentUser?{username:currentUser.username,name:currentUser.name||currentUser.username,role:currentUser.role} : {username:"unknown",name:"Noma’lum admin",role:"admin"}}
 function activeCashierShift(){return currentUser?cashierShifts.find(x=>x.username===currentUser.username&&!x.endedAt&&x.status==="open"):null}
 function shiftTransactions(shift){return transactions.filter(x=>x.shiftId===shift.id&&x.type!=="command")}
-function shiftCashIn(shift){return shiftTransactions(shift).filter(x=>x.payment==="Naqd").reduce((a,x)=>a+(Number(x.amount)||0),0)}
-function shiftCardIn(shift){return shiftTransactions(shift).filter(x=>x.payment==="Karta").reduce((a,x)=>a+(Number(x.amount)||0),0)}
-function shiftWalletIn(shift){return shiftTransactions(shift).filter(x=>x.payment==="Balans").reduce((a,x)=>a+(Number(x.amount)||0),0)}
 function shiftTypeMethodTotal(shift,type,method){return shiftTransactions(shift).filter(x=>x.type===type&&x.payment===method&&x.status!=="voided").reduce((a,x)=>a+(Number(x.amount)||0),0)}
 function shiftTypeWalletTotal(shift,type){return shiftTransactions(shift).filter(x=>x.type===type&&x.payment==="Balans"&&x.status!=="voided").reduce((a,x)=>a+(Number(x.amount)||0),0)}
 function shiftTypeTotals(shift,type){return {cash:shiftTypeMethodTotal(shift,type,"Naqd"),card:shiftTypeMethodTotal(shift,type,"Karta"),wallet:shiftTypeWalletTotal(shift,type)}}
